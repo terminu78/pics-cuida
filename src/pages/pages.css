@@ -442,3 +442,35 @@
 .home__top .logo__name span { color: #34503f; }
 .home__top.on-dark .logo__name { color: #ece8de; }
 .home__top.on-dark .logo__name span { color: #b8cdb9; }
+
+/* ---------- estrutura (etapa 2) ---------- */
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 18px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  animation: fade-in 0.3s var(--ease);
+}
+.toast .btn { background: var(--bg); color: var(--text); }
+.error-screen {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+}
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+main h1:focus { outline: none; }

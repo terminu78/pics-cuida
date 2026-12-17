@@ -30,7 +30,7 @@ export function Breathing({ seconds = 60, onDone, onClose }: { seconds?: number;
   const remaining = Math.max(0, seconds - elapsed);
 
   return (
-    <div class="breath" role="dialog" aria-modal="true" aria-label="Exercício de respiração">
+    <div class="breath">
       <button type="button" class="icon-btn breath__close" onClick={onClose} aria-label="Fechar">
         <Icon name="back" />
       </button>

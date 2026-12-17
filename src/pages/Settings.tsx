@@ -3,6 +3,7 @@ import type { ThemePref } from '../types';
 import { freezeSaves, setState, useStore } from '../hooks/useStore';
 import { wipeAll } from '../services/storage';
 import { Icon } from '../components/Icon';
+import { useInstall } from '../services/pwa';
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -13,6 +14,33 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
       </span>
       <input type="checkbox" role="switch" class="switch" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
     </label>
+  );
+}
+
+function InstallCard() {
+  const inst = useInstall();
+  if (inst.installed) return <p class="small muted">O app está instalado neste aparelho e funciona offline.</p>;
+  if (inst.canPrompt)
+    return (
+      <>
+        <p class="small">Instale para abrir pela tela inicial, em tela cheia e sem internet.</p>
+        <button type="button" class="btn btn--block mt" onClick={inst.prompt}>
+          Instalar app
+        </button>
+      </>
+    );
+  if (inst.ios)
+    return (
+      <ol class="small steps">
+        <li>Abra este endereço no <strong>Safari</strong>.</li>
+        <li>Toque em <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
+        <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+      </ol>
+    );
+  return (
+    <p class="small">
+      No menu do navegador (⋮), escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.
+    </p>
   );
 }
 
@@ -76,6 +104,13 @@ export function Settings({ onBack }: { onBack: () => void }) {
             <input type="text" maxLength={30} value={s.name} placeholder="Opcional" onInput={(e) => setState({ name: e.currentTarget.value.slice(0, 30) })} />
           </label>
           <p class="small muted mt">Idioma: português (Brasil).</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Instalar</h2>
+        <div class="card">
+          <InstallCard />
         </div>
       </section>
 

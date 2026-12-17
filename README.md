@@ -2,18 +2,23 @@
 
 **Saúde, equilíbrio e bem-estar.** Plataforma de saúde integrativa, autocuidado e educação em saúde, feita como PWA leve para celular.
 
-> Etapa 1: identidade visual e protótipo navegável das telas.
+> Etapa 1: identidade visual e protótipo das telas (concluída).
+> Etapa 2: estrutura do aplicativo e navegação (concluída).
 
 ## O que já existe
 - Boas-vindas, escolha do companheiro e nome opcional (sem cadastro).
-- Paisagem vetorial contemplativa com **manhã, tarde e noite** (horário noturno configurável).
+- Paisagem vetorial contemplativa que **segue a hora do celular**: madrugada, amanhecer, manhã, meio-dia, tarde, entardecer, crepúsculo e noite, com sol e lua em arco e janelas que acendem.
 - **5 companheiros** (tatu-bola, preguiça, gato, cachorro e andorinha), com arte autoral e 4 estados: parado (com piscada), feliz, brincando e dormindo. Reagem ao toque com falas e passeiam pelo cenário.
 - Navegação inferior com as cinco áreas: Início, Autocuidado, Jornada, Companheiro e Aprender.
 - Respiração 4-4 (1 min) e pausa visual (20 s) funcionando.
 - Tarefas diárias opcionais, XP, nível e conquistas permanentes (nada é retirado por ausência).
 - Dicas de saúde com ação prática e fonte.
 - Temas claro, escuro e automático; animações reduzidas.
-- Funciona offline (service worker).
+- Funciona offline (service worker), com aviso de **nova versão** em vez de recarregar sozinho.
+- Navegação por endereço (`#inicio`, `#autocuidado`, `#jornada`, `#companheiro`, `#aprender`, `#configuracoes`). O botão "voltar" do Android fecha atividades e retorna ao Início.
+- Acessibilidade: o foco vai para o título a cada troca de tela; as atividades prendem o foco, fecham com Esc e devolvem o foco.
+- Botão "Instalar app" (Android) e passo a passo para iPhone; armazenamento persistente solicitado ao navegador.
+- Tela de erro amigável, sem perda de progresso.
 
 ## Desempenho
 - Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.

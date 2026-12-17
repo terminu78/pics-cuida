@@ -20,7 +20,7 @@ export function EyeBreak({ seconds = 20, onDone, onClose }: { seconds?: number; 
   }, [left]);
 
   return (
-    <div class="breath" role="dialog" aria-modal="true" aria-label="Pausa visual">
+    <div class="breath">
       <button type="button" class="icon-btn breath__close" onClick={onClose} aria-label="Fechar">
         <Icon name="back" />
       </button>

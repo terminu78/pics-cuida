@@ -41,7 +41,7 @@ export default defineConfig({
     preact(),
     ...(PREVIEW ? [] : [csp()]),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // o app avisa que há versão nova; o usuário escolhe quando atualizar
       injectRegister: false, // registramos em src/main.tsx
       manifest: false, // usamos public/manifest.webmanifest
       workbox: {
