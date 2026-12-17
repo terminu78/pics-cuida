@@ -28,12 +28,18 @@ const csp = (): Plugin => ({
 });
 
 // GitHub Pages serve o app em /pics-cuida/
+// PREVIEW=1 gera uma cópia com caminhos relativos para prévias fora do GitHub Pages
+const PREVIEW = process.env.PREVIEW === '1';
+
 export default defineConfig({
-  base: '/pics-cuida/',
-  define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.1.0') },
+  base: PREVIEW ? './' : '/pics-cuida/',
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.1.0'),
+    __PREVIEW__: JSON.stringify(PREVIEW),
+  },
   plugins: [
     preact(),
-    csp(),
+    ...(PREVIEW ? [] : [csp()]),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registramos em src/main.tsx
@@ -54,5 +60,5 @@ export default defineConfig({
       },
     }),
   ],
-  build: { target: 'es2020', cssMinify: true, assetsInlineLimit: 0 },
+  build: { target: 'es2020', cssMinify: true, assetsInlineLimit: 0, outDir: PREVIEW ? 'dist-preview' : 'dist' },
 });

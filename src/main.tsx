@@ -8,6 +8,6 @@ import './pages/pages.css';
 render(<App />, document.getElementById('app')!);
 
 // Offline: o service worker guarda o app no aparelho e se atualiza sozinho.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (!__PREVIEW__ && 'serviceWorker' in navigator && import.meta.env.PROD) {
   registerSW({ immediate: true });
 }
