@@ -17,6 +17,8 @@ interface Props {
   /** Mostrar balão de fala ao toque */
   talk?: boolean;
   onTap?: () => void;
+  /** Fala vinda de fora (ex.: ao regar a planta). Muda o `n` para mostrar de novo. */
+  say?: { text: string; n: number };
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  * sem atraso nem piscadas de carregamento. Animações são CSS (transform/opacity),
  * que o navegador acelera na GPU.
  */
-export function Companion({ id, mode = 'idle', height = 120, flip = false, walking = false, talk = true, onTap }: Props) {
+export function Companion({ id, mode = 'idle', height = 120, flip = false, walking = false, talk = true, onTap, say }: Props) {
   const info = getCompanion(id);
   const visible = usePageVisible();
   const [blink, setBlink] = useState(false);
@@ -33,14 +35,16 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
   const [bubble, setBubble] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
 
+  // descansando na grama usa a pose deitada, mas sem os "zzz"
+  const lying = (mode === 'sleep' || mode === 'rest') && !reaction;
   const sleeping = mode === 'sleep' && !reaction;
   const effective: PetMode = reaction ? 'happy' : mode;
-  const pose: Pose = sleeping ? 'dormindo' : effective === 'happy' ? 'feliz' : blink ? 'piscar' : 'parado';
+  const pose: Pose = lying ? 'dormindo' : effective === 'happy' ? 'feliz' : blink ? 'piscar' : 'parado';
   const k = height / poseSize(id, 'parado')[1];
 
   // piscar em intervalos naturais e irregulares; para quando o app está em segundo plano
   useEffect(() => {
-    if (!visible || effective === 'sleep' || effective === 'happy') return;
+    if (!visible || effective === 'sleep' || effective === 'rest' || effective === 'happy') return;
     let t: number;
     const loop = () => {
       t = window.setTimeout(() => {
@@ -66,6 +70,13 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  useEffect(() => {
+    if (!say) return;
+    setBubble(say.text);
+    const t = window.setTimeout(() => setBubble((b) => (b === say.text ? null : b)), 3200);
+    return () => clearTimeout(t);
+  }, [say?.n]);
+
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   const tap = () => {
@@ -74,7 +85,7 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
     setReaction(n);
     later(() => setReaction((r) => (r === n ? 0 : r)), mode === 'sleep' ? 2600 : 1600);
     if (talk) {
-      const pool = mode === 'sleep' ? info.sleepLines : info.lines;
+      const pool = lying ? info.sleepLines : info.lines;
       setBubble(pool[Math.floor(Math.random() * pool.length)]);
       later(() => setBubble(null), 2800);
     }
@@ -84,7 +95,7 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
 
   return (
     <div
-      class={`pet pet--${sleeping ? 'sleep' : effective} ${walking ? 'pet--walking' : ''}`}
+      class={`pet pet--${lying ? mode : effective} ${walking ? 'pet--walking' : ''}`}
       style={{ '--pet-h': `${height}px`, '--pet-w': `${w * k}px` } as Record<string, string>}
     >
       {bubble && (

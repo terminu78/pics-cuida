@@ -1,6 +1,6 @@
 export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha';
 export type Pose = 'parado' | 'piscar' | 'feliz' | 'dormindo';
-export type PetMode = 'idle' | 'happy' | 'play' | 'sleep';
+export type PetMode = 'idle' | 'happy' | 'play' | 'sleep' | 'rest';
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type Period = 'manha' | 'tarde' | 'noite';
 export type Tab = 'inicio' | 'autocuidado' | 'jornada' | 'companheiro' | 'aprender';
@@ -25,7 +25,8 @@ export type IconName =
   | 'heart'
   | 'play'
   | 'swap'
-  | 'external';
+  | 'external'
+  | 'ball';
 
 export interface AppState {
   v: 1;
@@ -52,4 +53,8 @@ export interface AppState {
   seen: string[];
   /** Letras maiores, para leitura mais confortável. */
   largeText: boolean;
+  /** Dias em que a plantinha foi regada (só cresce; ela nunca murcha). */
+  plantWater: number;
+  /** Último dia (AAAA-MM-DD) em que a plantinha foi regada. */
+  wateredDay: string;
 }

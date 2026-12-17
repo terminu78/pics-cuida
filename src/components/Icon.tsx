@@ -23,6 +23,7 @@ const PATHS: Record<IconName, string> = {
   play: 'M8 5.5v13l10-6.5z',
   swap: 'M7 7h11l-3-3M17 17H6l3 3',
   external: 'M14 5h5v5M19 5l-8 8M17 14v5H5V7h5',
+  ball: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4.6 9.5c3 1.5 11.8 1.5 14.8 0M4.6 14.5c3-1.5 11.8-1.5 14.8 0',
 };
 
 export function Icon({ name, size = 24, label }: { name: IconName; size?: number; label?: string }) {

@@ -199,3 +199,8 @@
 @keyframes bubble-in {
   from { opacity: 0; transform: translateY(6px) scale(0.96); }
 }
+
+/* descansando na grama: respiração lenta, sem "zzz" */
+.pet--rest .pet__body {
+  animation: pet-sleep 5s ease-in-out infinite;
+}

@@ -1,0 +1,161 @@
+/* ---------- objetos do cenário do Início ---------- */
+.plant,
+.ball {
+  position: absolute;
+  bottom: calc(var(--ground) * 0.42 - 2px);
+  translate: -50% 0;
+  z-index: 1;
+  touch-action: manipulation;
+}
+.plant {
+  left: 87%;
+  width: 60px;
+  height: 90px;
+  display: grid;
+  place-items: end center;
+}
+.plant:focus-visible,
+.ball:focus-visible,
+.bfly:focus-visible {
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.plant__art {
+  transform-origin: 50% 100%;
+  animation: plant-grow 0.9s var(--ease);
+}
+@keyframes plant-grow {
+  from { transform: scale(0.8, 0.6); }
+  60% { transform: scale(1.04, 1.08); }
+}
+
+/* regador: inclina e solta gotas sobre o vaso */
+.plant__can {
+  position: absolute;
+  right: 58%;
+  bottom: 62%;
+  width: 36px;
+  height: 28px;
+  transform-origin: 30% 90%;
+  animation: can-pour 2.2s var(--ease) forwards;
+}
+.plant__can svg { display: block; }
+.plant__can i {
+  position: absolute;
+  left: 34px;
+  top: 4px;
+  width: 3px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8fb7cf;
+  opacity: 0;
+  animation: can-drop 0.6s linear 0.5s 3;
+}
+.plant__can i:nth-child(3) { animation-delay: 0.7s; left: 36px; }
+.plant__can i:nth-child(4) { animation-delay: 0.9s; left: 32px; }
+@keyframes can-pour {
+  0% { opacity: 0; transform: rotate(0) translateY(6px); }
+  12% { opacity: 1; transform: rotate(0); }
+  30%, 80% { transform: rotate(32deg); }
+  100% { opacity: 0; transform: rotate(0); }
+}
+@keyframes can-drop {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-4px, 22px); }
+}
+
+/* bolinha: o botão tem 44 px de área de toque; a bola em si tem 22 px */
+.ball {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: end center;
+  transition-property: left;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.ball__in {
+  position: relative;
+  display: block;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.ball__shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 22px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(10, 25, 20, 0.3), rgba(10, 25, 20, 0));
+}
+
+/* borboleta: o caminho usa unidades do contêiner (cqw/cqh), então serve para qualquer tamanho de tela */
+.scene-air {
+  position: absolute;
+  inset: 0 0 var(--ground) 0;
+  container-type: size;
+  pointer-events: none;
+  z-index: 1;
+}
+.bfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  animation: bfly-path 28s ease-in-out infinite;
+}
+@keyframes bfly-path {
+  0%, 100% { transform: translate(6cqw, 62cqh); }
+  20% { transform: translate(30cqw, 52cqh); }
+  40% { transform: translate(58cqw, 66cqh); }
+  60% { transform: translate(76cqw, 50cqh); }
+  80% { transform: translate(40cqw, 70cqh); }
+}
+.bfly__in { overflow: visible; }
+.bfly__wing {
+  transform-origin: 12px 10px;
+  animation: bfly-flap 0.32s ease-in-out infinite alternate;
+}
+.bfly__wing--r { animation-delay: 0s; }
+@keyframes bfly-flap {
+  to { transform: scaleX(0.35); }
+}
+.bfly.is-flee .bfly__in {
+  animation: bfly-flee 1.3s ease-in forwards;
+}
+@keyframes bfly-flee {
+  to { transform: translate(60px, -160px) rotate(20deg); opacity: 0; }
+}
+
+/* botões "Brincar no cenário" */
+.play-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.play-actions button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  min-height: 92px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+.play-actions button > span:first-child {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--primary);
+}
+.play-actions button.is-done > span:first-child { color: var(--verde, #77917b); }

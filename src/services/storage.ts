@@ -28,6 +28,8 @@ export const defaultState = (): AppState => ({
   suggested: null,
   seen: [],
   largeText: false,
+  plantWater: 0,
+  wateredDay: '',
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -60,6 +62,8 @@ export function sanitize(raw: unknown): AppState {
     suggested: typeof r.suggested === 'string' && r.suggested.length < 40 ? r.suggested : null,
     seen: strList(r.seen, 100),
     largeText: typeof r.largeText === 'boolean' ? r.largeText : false,
+    plantWater: isInt(r.plantWater, 0, 100_000) ? r.plantWater : 0,
+    wateredDay: typeof r.wateredDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wateredDay) ? r.wateredDay : '',
   };
 }
 

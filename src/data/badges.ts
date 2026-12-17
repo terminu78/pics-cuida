@@ -16,6 +16,7 @@ export const BADGES: Badge[] = [
   { id: 'dia', name: 'Dia completo', icon: 'sparkle', earned: (s) => s.doneToday.length >= DAILY_TASKS.length },
   { id: 'missao1', name: 'Primeira missão', icon: 'check', earned: (s) => s.missionsTotal >= 1 },
   { id: 'missao10', name: 'Dez cuidados', icon: 'heart', earned: (s) => s.missionsTotal >= 10 },
+  { id: 'jardim', name: 'Jardim florido', icon: 'leaf', earned: (s) => s.plantWater >= 10 },
   { id: 'nivel5', name: 'Explorador', icon: 'leaf', earned: (s) => levelOf(s.xp) >= 5 },
 ];
 

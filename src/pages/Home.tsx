@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Tab } from '../types';
 import type { ActivityId } from '../app';
 import { useStore } from '../hooks/useStore';
@@ -13,6 +13,19 @@ import { DAILY_TASKS, XP_PER_LEVEL, levelOf } from '../data/activities';
 import { getMission } from '../data/missions';
 import { getCompanion, poseUrl } from '../data/companions';
 import { NewStar } from '../components/NewStar';
+import { Ball, Butterfly, Plant } from '../features/scene/Scene';
+import { PLANT_STAGES, plantStage } from '../data/plant';
+import { markSeen } from '../hooks/useStore';
+import { waterPlant } from '../services/progress';
+import { todayKey } from '../services/storage';
+
+/** Posição (%) da plantinha no cenário e faixa por onde o companheiro passeia. */
+const PLANT_X = 87;
+const MIN_X = 12;
+const MAX_X = 70;
+const clamp = (x: number) => Math.min(MAX_X, Math.max(MIN_X, x));
+const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+type Act = null | 'water' | 'ball' | 'rest';
 
 interface Props {
   reduce: boolean;
@@ -37,16 +50,19 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
   const pet = getCompanion(s.companion!);
   const suggested = s.suggested ? getMission(s.suggested) : undefined;
 
-  // o companheiro passeia devagar pelo chão (desligado com movimento reduzido ou à noite)
+  // o companheiro passeia devagar pelo chão (desligado com movimento reduzido, à noite ou durante uma brincadeira)
   const [pos, setPos] = useState({ x: 32, flip: false, walking: false, ms: 0 });
+  const posRef = useRef(pos);
+  posRef.current = pos;
   const sleeping = period === 'noite';
+  const [act, setAct] = useState<Act>(null);
   useEffect(() => {
-    if (reduce || sleeping || !visible) return;
+    if (reduce || sleeping || !visible || act) return;
     let t: number;
     const next = () => {
       t = window.setTimeout(() => {
         setPos((p) => {
-          const x = 18 + Math.random() * 52;
+          const x = MIN_X + 4 + Math.random() * (MAX_X - MIN_X - 4);
           return { x, flip: x > p.x, walking: true, ms: Math.abs(x - p.x) * 90 };
         });
         next();
@@ -54,7 +70,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
     };
     next();
     return () => clearTimeout(t);
-  }, [reduce, sleeping, visible]);
+  }, [reduce, sleeping, visible, act]);
   // para de "andar" quando chega ao destino
   useEffect(() => {
     if (!pos.walking) return;
@@ -62,14 +78,122 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
     return () => clearTimeout(t);
   }, [pos]);
 
-  // comemoração depois de concluir uma atividade
+  // ---------- brincadeiras no cenário ----------
+  // uma sequência por vez: começar outra cancela os passos pendentes da anterior
+  const timers = useRef<number[]>([]);
+  const cancel = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  const after = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+  useEffect(() => cancel, []);
+
+  const [say, setSay] = useState<{ text: string; n: number }>();
+  const speak = (text: string) => setSay({ text, n: Date.now() });
+  const [cheer, setCheer] = useState(0);
+  const hop = () => {
+    const n = Date.now();
+    setCheer(n);
+    after(1700, () => setCheer((c) => (c === n ? 0 : c)));
+  };
+
+  /** Anda até x (em %) e devolve quanto tempo leva. k = ms por ponto percentual. */
+  const goTo = (x: number, k = 90) => {
+    const p = posRef.current;
+    const ms = reduce ? 0 : Math.round(Math.abs(x - p.x) * k);
+    setPos({ x, flip: Math.abs(x - p.x) < 0.5 ? p.flip : x > p.x, walking: ms > 0, ms });
+    return ms;
+  };
+
+  const wateredToday = s.wateredDay === todayKey(now);
+  const [watering, setWatering] = useState(false);
+  const water = () => {
+    markSeen('brincar');
+    if (act === 'water') return;
+    if (wateredToday) {
+      speak('A plantinha já bebeu água hoje. Amanhã regamos de novo!');
+      return;
+    }
+    cancel();
+    setAct('water');
+    const before = plantStage(s.plantWater);
+    const ms = goTo(PLANT_X - 15, 55);
+    after(ms + 100, () => {
+      setPos((p) => ({ ...p, flip: true, walking: false }));
+      setWatering(true);
+    });
+    after(ms + 2300, () => {
+      setWatering(false);
+      waterPlant();
+      hop();
+      const grew = plantStage(s.plantWater + 1) > before;
+      speak(grew ? 'Olha, a plantinha cresceu!' : pick(['Água fresquinha!', 'Pronto, ela agradece.', 'Cuidar faz bem para todo mundo.']));
+    });
+    after(ms + 3600, () => setAct(null));
+  };
+
+  const [ball, setBall] = useState({ x: 58, rot: 0, ms: 0 });
+  const throwBall = () => {
+    markSeen('brincar');
+    cancel();
+    setAct('ball');
+    setWatering(false);
+    const cur = ball.x;
+    let nx = cur;
+    while (Math.abs(nx - cur) < 18) nx = 14 + Math.random() * 52;
+    const bms = reduce ? 0 : Math.round(Math.abs(nx - cur) * 26);
+    setBall({ x: nx, rot: ball.rot + (nx - cur) * 20, ms: bms });
+    // o companheiro corre e para ao lado da bola, virado para ela
+    const side = nx > posRef.current.x ? -1 : 1;
+    const target = clamp(nx + side * 13);
+    after(reduce ? 0 : 200, () => {
+      const w = goTo(target, 40);
+      after(w + 60, () => {
+        setPos((p) => ({ ...p, flip: nx > target, walking: false }));
+        hop();
+        if (Math.random() < 0.6) speak(pick(['Peguei!', 'De novo?', 'Que divertido!', 'Joga outra vez!']));
+      });
+      after(w + 1800, () => setAct(null));
+    });
+  };
+
+  const rest = (ms = 9000) => {
+    cancel();
+    setWatering(false);
+    setAct('rest');
+    speak('Que gostoso descansar na grama...');
+    after(ms, () => setAct(null));
+  };
+
+  const butterfly = () => {
+    markSeen('brincar');
+    if (act === 'rest') cancel(), setAct(null);
+    hop();
+    speak(pick(['Olha, uma borboleta!', 'Voou! Ela volta já já.']));
+  };
+
+  /** Botões da folha: sobe até o cenário para a pessoa ver a brincadeira. */
+  const fromSheet = (fn: () => void) => () => {
+    document.querySelector('.home__land')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    fn();
+  };
+
+  // comemoração depois de concluir uma atividade; depois o companheiro descansa na grama
   const [party, setParty] = useState(false);
   useEffect(() => {
     if (!celebrate) return;
+    cancel();
+    setAct(null);
     setParty(true);
-    const t = window.setTimeout(() => setParty(false), 3200);
+    const t = window.setTimeout(() => {
+      setParty(false);
+      rest(7000);
+    }, 3200);
     return () => clearTimeout(t);
   }, [celebrate]);
+
+  const petMode = party || cheer ? 'happy' : act === 'rest' ? 'rest' : sleeping && !act ? 'sleep' : 'idle';
+  const plantInfo = PLANT_STAGES[plantStage(s.plantWater)];
 
   const recommended: { id: ActivityId; title: string; desc: string; icon: 'wind' | 'eye' } =
     period === 'tarde'
@@ -102,9 +226,14 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             height={104}
             flip={pos.flip}
             walking={pos.walking && !party}
-            mode={party ? 'happy' : sleeping ? 'sleep' : 'idle'}
+            mode={petMode}
+            say={say}
+            onTap={() => act === 'rest' && (cancel(), setAct(null))}
           />
         </div>
+        <Plant water={s.plantWater} watering={watering} onTap={water} />
+        <Ball x={ball.x} rot={ball.rot} ms={ball.ms} onTap={throwBall} />
+        {!reduce && !darkSky && visible && <Butterfly onTap={butterfly} />}
       </Landscape>
 
       <div class="home__sheet page">
@@ -143,6 +272,30 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
               </span>
             </button>
           )}
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">
+            Brincar no cenário
+            <NewStar id="brincar" inline label="Novidade: brincar no cenário" />
+          </h2>
+          <p class="small muted">
+            Plantinha: {plantInfo.name} · regada em {s.plantWater} {s.plantWater === 1 ? 'dia' : 'dias'}. Ela nunca murcha.
+          </p>
+          <div class="play-actions">
+            <button type="button" class={wateredToday ? 'is-done' : ''} onClick={fromSheet(water)}>
+              <span><Icon name={wateredToday ? 'check' : 'drop'} /></span>
+              {wateredToday ? 'Regada hoje' : 'Regar a planta'}
+            </button>
+            <button type="button" onClick={fromSheet(throwBall)}>
+              <span><Icon name="ball" /></span>
+              Jogar a bola
+            </button>
+            <button type="button" onClick={fromSheet(() => rest())}>
+              <span><Icon name="leaf" /></span>
+              Descansar na grama
+            </button>
+          </div>
         </section>
 
         <section class="section">

@@ -23,6 +23,7 @@
 - **29 missões** guiadas passo a passo (pescoço, ombros, alongar sentado, lombar e ciático, movimento leve, ansiedade e estresse), com cronômetro opcional, nota de segurança e XP sem penalidades. Não substituem orientação médica ou fisioterapêutica.
 - **Estrelinhas de novidade** nos menus indicando onde tocar; somem depois de visitadas.
 - Opção **Letras maiores** nas configurações.
+- **Brincar no cenário**: regar a plantinha uma vez por dia (ela cresce até florir e nunca murcha), jogar a bolinha, descansar na grama (o companheiro também deita depois de uma atividade) e uma borboleta que passeia de dia.
 
 ## Desempenho
 - Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.

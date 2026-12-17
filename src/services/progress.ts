@@ -2,6 +2,7 @@ import { DAILY_TASKS } from '../data/activities';
 import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
+import { todayKey } from './storage';
 
 /** Marca uma tarefa do dia como feita e soma o XP (uma vez por dia). */
 export function completeTask(id: string) {
@@ -41,4 +42,16 @@ export function completeMission(id: string): number {
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
   return first ? m.xpReward : 0;
+}
+
+/** Rega a plantinha (uma vez por dia). Não dá XP: o prêmio é ver a planta crescer. */
+export function waterPlant() {
+  rollDay();
+  const s = getState();
+  const t = todayKey();
+  if (s.wateredDay === t) return false;
+  setState({ wateredDay: t, plantWater: s.plantWater + 1 });
+  const nb = newBadges(getState());
+  if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
+  return true;
 }
