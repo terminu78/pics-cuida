@@ -1,0 +1,46 @@
+.landscape {
+  --ground: 44px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--front);
+}
+.landscape__svg {
+  position: absolute;
+  inset: 0 0 var(--ground) 0;
+  width: 100%;
+  height: calc(100% - var(--ground));
+  display: block;
+}
+/* faixa de chão: mesma cor do primeiro plano, para o companheiro "pisar" sempre no mesmo lugar */
+.landscape__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--ground) + 1px);
+  background: var(--front);
+}
+
+.lsc-cloud {
+  animation: lsc-drift 90s linear infinite alternate;
+}
+.lsc-cloud--b {
+  animation-duration: 120s;
+  animation-direction: alternate-reverse;
+}
+@keyframes lsc-drift {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(40px); }
+}
+
+.lsc-twinkle {
+  animation: lsc-twinkle 4s ease-in-out infinite;
+}
+@keyframes lsc-twinkle {
+  50% { opacity: 0.2; }
+}
+
+.landscape--noite .lsc-window {
+  filter: drop-shadow(0 0 2px #f6d58e);
+}

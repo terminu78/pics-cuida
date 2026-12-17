@@ -1,0 +1,65 @@
+/* Fontes locais (só o alfabeto latino, que cobre o português): funcionam offline e não consultam terceiros. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  /* Paleta oficial PICS Cuida */
+  --azul: #54758d;
+  --ceu: #a9c6d5;
+  --verde: #77917b;
+  --floresta: #405e50;
+  --areia: #eae5d9;
+  --branco: #f7f7f3;
+
+  /* Tema claro */
+  --bg: var(--branco);
+  --surface: #fffffd;
+  --surface-2: var(--areia);
+  --text: #22313b;
+  --text-2: #56666f;
+  --primary: var(--azul);
+  --on-primary: #ffffff;
+  --accent: var(--floresta);
+  --accent-soft: #e3ebe3;
+  --border: rgba(34, 49, 59, 0.09);
+  --shadow: 0 1px 2px rgba(34, 49, 59, 0.05), 0 6px 20px rgba(34, 49, 59, 0.06);
+
+  --font-title: 'Manrope', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --nav-h: 68px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121a20;
+  --surface: #1a242c;
+  --surface-2: #233039;
+  --text: #ece8de;
+  --text-2: #a7b4bb;
+  --primary: var(--ceu);
+  --on-primary: #14212b;
+  --accent: #a5bda8;
+  --accent-soft: #24332c;
+  --border: rgba(236, 232, 222, 0.08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}

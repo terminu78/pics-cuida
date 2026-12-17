@@ -1,0 +1,88 @@
+.breath {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: calc(var(--safe-t) + 24px) 24px calc(var(--safe-b) + 24px);
+  background: linear-gradient(180deg, #a9c6d5 0%, #eae5d9 100%);
+  color: #22313b;
+  animation: fade-in 0.4s var(--ease);
+}
+:root[data-theme='dark'] .breath {
+  background: linear-gradient(180deg, #1c2c3a 0%, #22332c 100%);
+  color: #ece8de;
+}
+.breath__close {
+  position: absolute;
+  top: calc(var(--safe-t) + 12px);
+  left: 12px;
+  color: inherit;
+}
+.breath__hint {
+  max-width: 280px;
+  text-align: center;
+  opacity: 0.8;
+}
+.breath__orb {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: grid;
+  place-items: center;
+}
+.breath__ring,
+.breath__core {
+  position: absolute;
+  border-radius: 50%;
+}
+.breath__ring {
+  inset: 0;
+  border: 2px solid rgba(84, 117, 141, 0.35);
+}
+.breath__core {
+  inset: 22%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c9dbe4 60%, #a9c6d5);
+  box-shadow: 0 10px 40px rgba(84, 117, 141, 0.35);
+  transform: scale(0.75);
+  transition: transform 4s cubic-bezier(0.45, 0, 0.55, 1);
+  color: #22313b;
+}
+.breath__orb.is-in .breath__core { transform: scale(1.38); }
+.breath__orb.is-out .breath__core { transform: scale(0.75); }
+.breath__phase {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.breath__count {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+}
+.breath__time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.breath__done {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+  max-width: 300px;
+}
+.breath__note {
+  position: absolute;
+  bottom: calc(var(--safe-b) + 18px);
+  left: 24px;
+  right: 24px;
+  text-align: center;
+}
+:root[data-theme='dark'] .breath__note,
+:root[data-theme='dark'] .breath .muted { color: #a7b4bb; }

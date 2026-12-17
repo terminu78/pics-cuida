@@ -1,0 +1,86 @@
+import type { AppState, CompanionId, ThemePref } from '../types';
+import { COMPANION_IDS } from '../data/companions';
+
+/**
+ * Persistência local. Nada sai do aparelho.
+ * Tudo que é lido do armazenamento é validado campo a campo: um dado corrompido
+ * ou editado à mão volta para o padrão em vez de quebrar o app.
+ */
+const KEY = 'pics-cuida:v1';
+
+export const todayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const defaultState = (): AppState => ({
+  v: 1,
+  companion: null,
+  name: '',
+  theme: 'auto',
+  reduceMotion: false,
+  sound: false,
+  nightStart: 19,
+  xp: 0,
+  day: todayKey(),
+  doneToday: [],
+  badges: [],
+});
+
+const isInt = (n: unknown, min: number, max: number): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
+
+export function sanitize(raw: unknown): AppState {
+  const d = defaultState();
+  if (!raw || typeof raw !== 'object') return d;
+  const r = raw as Record<string, unknown>;
+  return {
+    v: 1,
+    companion: COMPANION_IDS.includes(r.companion as CompanionId) ? (r.companion as CompanionId) : null,
+    name: typeof r.name === 'string' ? r.name.slice(0, 30) : d.name,
+    theme: (['auto', 'light', 'dark'] as ThemePref[]).includes(r.theme as ThemePref) ? (r.theme as ThemePref) : d.theme,
+    reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : d.reduceMotion,
+    sound: typeof r.sound === 'boolean' ? r.sound : d.sound,
+    nightStart: isInt(r.nightStart, 16, 23) ? r.nightStart : d.nightStart,
+    xp: isInt(r.xp, 0, 10_000_000) ? r.xp : 0,
+    day: typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day) ? r.day : d.day,
+    doneToday: Array.isArray(r.doneToday)
+      ? r.doneToday.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 50)
+      : [],
+    badges: Array.isArray(r.badges)
+      ? r.badges.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 200)
+      : [],
+  };
+}
+
+export function load(): AppState {
+  try {
+    const txt = localStorage.getItem(KEY);
+    return txt ? sanitize(JSON.parse(txt)) : defaultState();
+  } catch {
+    return defaultState();
+  }
+}
+
+export function save(s: AppState) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* armazenamento cheio ou bloqueado (modo privado): o app segue funcionando em memória */
+  }
+}
+
+/** Apaga tudo que o app guardou neste aparelho, inclusive o cache offline. */
+export async function wipeAll() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignora */
+  }
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch {
+    /* ignora */
+  }
+}

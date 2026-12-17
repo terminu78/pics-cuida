@@ -1,0 +1,54 @@
+# PICS Cuida
+
+**Saúde, equilíbrio e bem-estar.** Plataforma de saúde integrativa, autocuidado e educação em saúde, feita como PWA leve para celular.
+
+> Etapa 1: identidade visual e protótipo navegável das telas.
+
+## O que já existe
+- Boas-vindas, escolha do companheiro e nome opcional (sem cadastro).
+- Paisagem vetorial contemplativa com **manhã, tarde e noite** (horário noturno configurável).
+- **5 companheiros** (tatu-bola, preguiça, gato, cachorro e andorinha), com arte autoral e 4 estados: parado (com piscada), feliz, brincando e dormindo. Reagem ao toque com falas e passeiam pelo cenário.
+- Navegação inferior com as cinco áreas: Início, Autocuidado, Jornada, Companheiro e Aprender.
+- Respiração 4-4 (1 min) e pausa visual (20 s) funcionando.
+- Tarefas diárias opcionais, XP, nível e conquistas permanentes (nada é retirado por ausência).
+- Dicas de saúde com ação prática e fonte.
+- Temas claro, escuro e automático; animações reduzidas.
+- Funciona offline (service worker).
+
+## Desempenho
+- Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.
+- Paisagens em SVG gerado no código, sem imagens de fundo.
+- Personagens em WebP (de 17 a 31 KB por pose); só o companheiro escolhido é carregado.
+- Fontes Manrope e Inter locais, só com o alfabeto latino.
+- Animações apenas com `transform` e `opacity`, pausadas quando o app está em segundo plano.
+
+## Segurança e privacidade
+- Sem cadastro, sem analytics e sem chamadas a servidores externos.
+- Content Security Policy rígida no build: só recursos do próprio app.
+- Dados salvos apenas no `localStorage` do aparelho e validados campo a campo ao carregar.
+- Nenhum `innerHTML`: todo texto é renderizado escapado.
+- Botão "Apagar meus dados" remove o progresso e o cache offline.
+
+## Desenvolvimento
+```bash
+npm install
+npm run dev       # servidor local
+npm run build     # verificação de tipos + build de produção em dist/
+npm run preview   # testa o build
+```
+
+A publicação no GitHub Pages é automática a cada push na `main` (veja `.github/workflows/deploy.yml`). No repositório, ative **Settings › Pages › Source: GitHub Actions**.
+
+## Estrutura
+```
+public/companions/<animal>/{parado,piscar,feliz,dormindo}.webp
+src/components   Paisagem, ícones, logotipo e navegação
+src/features     Companheiro e respiração/pausa visual
+src/pages        Telas
+src/data         Companheiros, dicas, atividades e conquistas
+src/hooks        Estado global e ambiente (hora, tema, visibilidade)
+src/services     Armazenamento local e progresso
+```
+
+## Direitos
+Os personagens são de autoria própria. Fontes Manrope e Inter sob a SIL Open Font License (veja `src/assets/fonts`).
