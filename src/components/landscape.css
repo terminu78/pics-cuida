@@ -44,3 +44,10 @@
 .lsc-window {
   filter: drop-shadow(0 0 2px #f6d58e);
 }
+
+.lsc-blades {
+  animation: lsc-spin 16s linear infinite;
+}
+@keyframes lsc-spin {
+  to { transform: rotate(360deg); }
+}

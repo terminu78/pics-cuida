@@ -11,13 +11,13 @@ export function Overlay({ label, onClose, children }: { label: string; onClose: 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     const el = ref.current!;
-    el.querySelector<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])')?.focus();
+    el.querySelector<HTMLElement>('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])')?.focus();
     document.body.style.overflow = 'hidden';
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key !== 'Tab') return;
-      const items = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])')];
+      const items = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])')];
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];

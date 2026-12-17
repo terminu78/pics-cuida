@@ -39,12 +39,3 @@ export const DAILY_TASKS: DailyTask[] = [
 export const XP_PER_LEVEL = 100;
 export const levelOf = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
 
-export const REGIONS = [
-  { id: 'colinas', name: 'Colinas', level: 1 },
-  { id: 'vila', name: 'Vila', level: 2 },
-  { id: 'floresta', name: 'Floresta', level: 4 },
-  { id: 'lago', name: 'Lago', level: 6 },
-  { id: 'montanhas', name: 'Montanhas', level: 9 },
-  { id: 'praia', name: 'Praia', level: 12 },
-  { id: 'jardim', name: 'Jardim', level: 15 },
-];

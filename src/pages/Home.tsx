@@ -202,7 +202,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
 
   return (
     <div class="home">
-      <Landscape date={now} class="home__land">
+      <Landscape date={now} scene={s.scene} class="home__land">
         <header class={`home__top ${darkSky ? 'on-dark' : ''}`}>
           <Logo size={30} />
           <button type="button" class="icon-btn has-star" onClick={onOpenSettings} aria-label="Configurações">

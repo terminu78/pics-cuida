@@ -1,12 +1,20 @@
-import { useStore } from '../hooks/useStore';
-import { DAILY_TASKS, REGIONS, XP_PER_LEVEL, levelOf } from '../data/activities';
+import { markSeen, setState, useStore } from '../hooks/useStore';
+import { DAILY_TASKS, XP_PER_LEVEL, levelOf } from '../data/activities';
+import { SCENES } from '../data/scenes';
+import { Landscape } from '../components/Landscape';
+import { NewStar } from '../components/NewStar';
+import { useNow } from '../hooks/useEnvironment';
+import { useDiary } from '../services/diary';
+import { MoodFace } from '../features/diary/Diary';
 import { completeTask, undoTask } from '../services/progress';
 import { Icon } from '../components/Icon';
 import { BADGES } from '../data/badges';
 
-
-export function Journey() {
+export function Journey({ onDiary }: { onDiary: () => void }) {
   const s = useStore();
+  const now = useNow();
+  const diary = useDiary();
+  const last = diary.entries[0];
   const level = levelOf(s.xp);
   const inLevel = s.xp % XP_PER_LEVEL;
 
@@ -18,6 +26,20 @@ export function Journey() {
           <p>Tudo aqui é opcional. Seu progresso nunca diminui por ausência.</p>
         </div>
       </header>
+
+      <button type="button" class="card diary-card has-star" onClick={() => (markSeen('diario'), onDiary())}>
+        <span class="diary-card__face" aria-hidden="true">
+          {last ? <MoodFace mood={last.mood} size={40} /> : <Icon name="pen" />}
+        </span>
+        <span class="grow">
+          <strong>Diário de humor</strong>
+          <span class="muted small block">
+            {diary.status === 'locked' ? 'Protegido com senha. Toque para abrir.' : last ? 'Toque para registrar como você está.' : 'Registre como você está, só para você.'}
+          </span>
+        </span>
+        <Icon name={diary.status === 'locked' ? 'lock' : 'play'} size={18} />
+        <NewStar id="diario" label="Novidade: diário de humor" />
+      </button>
 
       <div class="card level">
         <div class="level__badge">
@@ -78,16 +100,32 @@ export function Journey() {
       </section>
 
       <section class="section">
-        <h2 class="section-title">Regiões</h2>
-        <div class="regions">
-          {REGIONS.map((r) => {
+        <h2 class="section-title">
+          Regiões
+          <NewStar id="regioes" inline label="Novidade: escolha o cenário do Início" />
+        </h2>
+        <p class="small muted">Escolha o cenário do Início. Novas regiões abrem conforme você sobe de nível.</p>
+        <div class="regions" role="radiogroup" aria-label="Cenário do Início">
+          {SCENES.map((r) => {
             const open = level >= r.level;
+            const on = s.scene === r.id;
             return (
-              <div key={r.id} class={`region region--${r.id} ${open ? 'is-open' : ''}`}>
-                <span class="region__art" aria-hidden="true" />
+              <button
+                key={r.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-disabled={!open}
+                class={`region ${open ? 'is-open' : ''} ${on ? 'is-on' : ''}`}
+                onClick={() => {
+                  markSeen('regioes');
+                  if (open) setState({ scene: r.id });
+                }}
+              >
+                <Landscape date={now} scene={r.id} class="region__art" />
                 <strong>{r.name}</strong>
-                <span class="small muted">{open ? 'Disponível' : `Nível ${r.level}`}</span>
-              </div>
+                <span class="small muted">{on ? 'No Início agora' : open ? r.desc : `Abre no nível ${r.level}`}</span>
+              </button>
             );
           })}
         </div>

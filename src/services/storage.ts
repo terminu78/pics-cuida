@@ -1,5 +1,7 @@
-import type { AppState, CompanionId, ThemePref } from '../types';
+import type { AppState, CompanionId, SceneId, ThemePref } from '../types';
+import { SCENES } from '../data/scenes';
 import { COMPANION_IDS } from '../data/companions';
+import { DIARY_KEY } from './diary';
 
 /**
  * Persistência local. Nada sai do aparelho.
@@ -30,6 +32,7 @@ export const defaultState = (): AppState => ({
   largeText: false,
   plantWater: 0,
   wateredDay: '',
+  scene: 'montanha',
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -63,6 +66,7 @@ export function sanitize(raw: unknown): AppState {
     seen: strList(r.seen, 100),
     largeText: typeof r.largeText === 'boolean' ? r.largeText : false,
     plantWater: isInt(r.plantWater, 0, 100_000) ? r.plantWater : 0,
+    scene: SCENES.some((x) => x.id === r.scene) ? (r.scene as SceneId) : 'montanha',
     wateredDay: typeof r.wateredDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wateredDay) ? r.wateredDay : '',
   };
 }
@@ -88,6 +92,7 @@ export function save(s: AppState) {
 export async function wipeAll() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(DIARY_KEY);
   } catch {
     /* ignora */
   }

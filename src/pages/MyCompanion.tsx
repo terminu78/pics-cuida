@@ -46,7 +46,7 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
 
   return (
     <div>
-      <Landscape date={now} class="pet-stage">
+      <Landscape date={now} scene={s.scene} class="pet-stage">
         <div class="pet-stage__pet">
           <Companion id={s.companion!} height={150} mode={mode} />
         </div>

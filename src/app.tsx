@@ -17,11 +17,12 @@ import { Breathing } from './features/breathing/Breathing';
 import { EyeBreak } from './features/breathing/EyeBreak';
 import { CheckIn } from './features/checkin/CheckIn';
 import { MissionPlayer } from './features/missions/MissionPlayer';
+import { Diary } from './features/diary/Diary';
 import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
 /** Camadas de tela cheia: atividades, conversa e missões ("m:<id>"). */
-export type OverlayId = ActivityId | 'conversa' | `m:${string}`;
+export type OverlayId = ActivityId | 'conversa' | 'diario' | `m:${string}`;
 
 export function App() {
   const s = useStore();
@@ -98,7 +99,7 @@ export function App() {
         ) : route === 'autocuidado' ? (
           <SelfCare onActivity={openActivity} onMission={(id) => openActivity(`m:${id}`)} />
         ) : route === 'jornada' ? (
-          <Journey />
+          <Journey onDiary={() => openActivity('diario')} />
         ) : route === 'companheiro' ? (
           <MyCompanion reduce={reduce} />
         ) : (
@@ -123,6 +124,11 @@ export function App() {
       {activity === 'conversa' && (
         <Overlay label="Conversa com o companheiro" onClose={closeActivity}>
           <CheckIn companion={s.companion} onClose={closeActivity} onStart={startMission} />
+        </Overlay>
+      )}
+      {activity === 'diario' && (
+        <Overlay label="Diário de humor" onClose={closeActivity}>
+          <Diary onClose={closeActivity} />
         </Overlay>
       )}
       {missionId && (

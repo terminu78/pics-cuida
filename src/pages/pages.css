@@ -314,31 +314,33 @@
   scrollbar-width: none;
 }
 .region {
-  flex: 0 0 132px;
+  flex: 0 0 150px;
   scroll-snap-align: start;
   display: grid;
   gap: 2px;
-  padding: 10px 10px 12px;
+  align-content: start;
+  padding: 8px 8px 12px;
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
+  text-align: left;
 }
+.region.is-on { border-color: var(--primary); }
 .region__art {
-  height: 70px;
+  height: 84px;
+  --ground: 6px;
   border-radius: 12px;
   margin-bottom: 6px;
-  background:
-    radial-gradient(120% 70% at 30% 110%, var(--floresta) 50%, transparent 51%),
-    radial-gradient(120% 80% at 80% 120%, var(--verde) 55%, transparent 56%),
-    linear-gradient(180deg, var(--ceu), var(--areia));
-  filter: grayscale(1) opacity(0.45);
+  filter: grayscale(1) opacity(0.5);
 }
 .region.is-open .region__art { filter: none; }
-.region--vila .region__art { background: linear-gradient(180deg, transparent 55%, var(--verde) 56%), radial-gradient(14px 12px at 60% 52%, var(--azul) 98%, transparent), linear-gradient(180deg, var(--ceu), var(--areia)); }
-.region--lago .region__art { background: linear-gradient(180deg, transparent 50%, var(--azul) 51% 70%, var(--verde) 71%), linear-gradient(180deg, var(--ceu), var(--areia)); }
-.region--montanhas .region__art { background: conic-gradient(from 150deg at 50% 15%, transparent 0 60deg, transparent 0), linear-gradient(135deg, transparent 45%, #8aa3b3 46%) left/50% 100% no-repeat, linear-gradient(225deg, transparent 45%, #7590a2 46%) right/50% 100% no-repeat, linear-gradient(180deg, var(--ceu), var(--areia)); }
-.region--praia .region__art { background: linear-gradient(180deg, transparent 50%, #7fa7bd 51% 68%, #eadbb9 69%), linear-gradient(180deg, var(--ceu), var(--areia)); }
-.region--jardim .region__art { background: radial-gradient(6px 6px at 30% 75%, #e3b7a0 98%, transparent), radial-gradient(6px 6px at 65% 70%, #f3d9a8 98%, transparent), linear-gradient(180deg, transparent 58%, var(--verde) 59%), linear-gradient(180deg, var(--ceu), var(--areia)); }
+.region:not(.is-open) { cursor: default; }
+
+.diary-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 16px; position: relative; }
+.diary-card__face {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  border-radius: 16px; background: var(--bg); color: var(--primary);
+}
 
 /* ---------- companheiro ---------- */
 .pet-stage { height: 320px; --ground: 60px; }
@@ -522,3 +524,7 @@ main h1:focus { outline: none; }
 .talk-card__avatar img { width: 48px; height: 48px; object-fit: contain; }
 .talk-card .btn { flex: none; }
 .cats { margin-top: 4px; }
+/* legibilidade quando a lua ou o sol passam atrás da saudação */
+.home__hello.on-dark h1,
+.home__hello.on-dark p { text-shadow: 0 1px 10px rgba(8, 16, 24, 0.7); }
+.home__hello:not(.on-dark) h1 { text-shadow: 0 1px 10px rgba(247, 247, 243, 0.6); }

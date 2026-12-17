@@ -1,6 +1,7 @@
 export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha';
 export type Pose = 'parado' | 'piscar' | 'feliz' | 'dormindo';
 export type PetMode = 'idle' | 'happy' | 'play' | 'sleep' | 'rest';
+export type SceneId = 'montanha' | 'floresta' | 'campo';
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type Period = 'manha' | 'tarde' | 'noite';
 export type Tab = 'inicio' | 'autocuidado' | 'jornada' | 'companheiro' | 'aprender';
@@ -57,4 +58,6 @@ export interface AppState {
   plantWater: number;
   /** Último dia (AAAA-MM-DD) em que a plantinha foi regada. */
   wateredDay: string;
+  /** Cenário (região) escolhido para o Início. */
+  scene: SceneId;
 }
