@@ -1,0 +1,185 @@
+/* ---------- camadas de missão e conversa ---------- */
+.mission,
+.checkin {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 24px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ceu) 45%, var(--bg)) 0%, var(--bg) 55%);
+  animation: fade-in 0.35s var(--ease);
+}
+.mission__top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+  margin: 0 -8px;
+}
+.mission__body {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+.mission__title { font-size: 1.6rem; }
+.btn--big { min-height: 56px; font-size: 1.05rem; padding: 0 26px; }
+
+.safety {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #d9a441 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, #d9a441 35%, transparent);
+  font-size: 0.9rem;
+}
+
+.mission__dots { display: flex; gap: 6px; justify-content: center; }
+.mission__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  transition: background 0.3s;
+}
+.mission__dots i.is-on { background: var(--verde); }
+
+.mission__step {
+  min-height: 7.5em;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: fade-in 0.35s var(--ease);
+}
+.mission__nav { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.mission__done { justify-items: center; text-align: center; padding-top: 20px; }
+.mission__note {
+  font-size: 1.1rem;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* cronômetro dos passos */
+.timer-btn { justify-self: center; }
+.timer { display: grid; justify-items: center; gap: 10px; }
+.timer__ring {
+  --p: 0%;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--verde) var(--p), var(--surface-2) 0);
+  transition: background 0.9s linear;
+}
+.timer__ring span {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.timer.is-done .timer__ring { background: var(--verde); }
+
+/* conversa */
+.checkin__pet { display: flex; justify-content: center; padding-top: 8px; }
+.checkin__speech {
+  position: relative;
+  align-self: center;
+  max-width: 440px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--font-title);
+  font-weight: 650;
+  font-size: 1.2rem;
+  text-align: center;
+  animation: bubble-in 0.3s var(--ease);
+}
+.checkin__speech::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  border: 9px solid transparent;
+  border-bottom-color: var(--surface);
+}
+.checkin__options,
+.checkin__result,
+.checkin__calls {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+.checkin__opt {
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  text-align: left;
+  font-size: 1.02rem;
+  font-weight: 550;
+  transition: border-color 0.2s, transform 0.15s var(--ease);
+}
+.checkin__opt:active { transform: scale(0.98); border-color: var(--primary); }
+.checkin__support { display: grid; gap: 12px; max-width: 520px; margin: 0 auto; }
+.checkin__calls .btn { width: 100%; text-decoration: none; }
+.checkin__back { align-self: center; }
+
+/* cartões de missão */
+.mission-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.mission-card strong { font-family: var(--font-title); font-size: 1.02rem; }
+.mission-card--main {
+  padding: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--azul), var(--verde));
+  border: 0;
+  box-shadow: var(--shadow);
+}
+.mission-card--main strong { font-size: 1.2rem; }
+.mission-card__go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--azul);
+  font-weight: 700;
+}
+.mission-card.is-done strong::after {
+  content: ' ✓';
+  color: var(--verde);
+}

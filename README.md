@@ -19,6 +19,10 @@
 - Acessibilidade: o foco vai para o título a cada troca de tela; as atividades prendem o foco, fecham com Esc e devolvem o foco.
 - Botão "Instalar app" (Android) e passo a passo para iPhone; armazenamento persistente solicitado ao navegador.
 - Tela de erro amigável, sem perda de progresso.
+- **Conversa com o companheiro** ("Como você está agora?"): perguntas por tema (dores, ansiedade, estresse, vontade de se mexer) que levam a uma missão sugerida. Em sinais de alerta mostra apoio (CVV 188, SAMU 192) em vez de exercício.
+- **29 missões** guiadas passo a passo (pescoço, ombros, alongar sentado, lombar e ciático, movimento leve, ansiedade e estresse), com cronômetro opcional, nota de segurança e XP sem penalidades. Não substituem orientação médica ou fisioterapêutica.
+- **Estrelinhas de novidade** nos menus indicando onde tocar; somem depois de visitadas.
+- Opção **Letras maiores** nas configurações.
 
 ## Desempenho
 - Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.

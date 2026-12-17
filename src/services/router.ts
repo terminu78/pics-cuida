@@ -52,7 +52,7 @@ export function goBack(fallback: () => void) {
 }
 
 /** Abre uma camada (atividade) que o "voltar" do celular fecha. */
-export function useOverlay<T extends string>(): [T | null, (v: T) => void, () => void] {
+export function useOverlay<T extends string>(): [T | null, (v: T) => void, () => void, (v: T) => void] {
   const [open, setOpen] = useState<T | null>(null);
 
   useEffect(() => {
@@ -69,5 +69,11 @@ export function useOverlay<T extends string>(): [T | null, (v: T) => void, () =>
     if (history.state?.overlay) history.back();
     else setOpen(null);
   };
-  return [open, show, close];
+  /** Troca a camada aberta por outra, sem criar outro passo no "voltar". */
+  const swap = (v: T) => {
+    if (history.state?.overlay) history.replaceState({ overlay: v }, '', location.hash);
+    else history.pushState({ overlay: v }, '', location.hash || '#inicio');
+    setOpen(v);
+  };
+  return [open, show, close, swap];
 }

@@ -6,9 +6,13 @@ import { getPeriod, greeting, useNow, usePageVisible } from '../hooks/useEnviron
 import { Landscape, hourOf, isDarkSky, skyAt } from '../components/Landscape';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
+import '../features/missions/missions.css';
 import { Companion } from '../features/pet/Companion';
 import { tipOfDay } from '../data/tips';
 import { DAILY_TASKS, XP_PER_LEVEL, levelOf } from '../data/activities';
+import { getMission } from '../data/missions';
+import { getCompanion, poseUrl } from '../data/companions';
+import { NewStar } from '../components/NewStar';
 
 interface Props {
   reduce: boolean;
@@ -16,9 +20,11 @@ interface Props {
   onOpenSettings: () => void;
   onActivity: (a: ActivityId) => void;
   onGo: (t: Tab) => void;
+  onTalk: () => void;
+  onMission: (id: string) => void;
 }
 
-export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Props) {
+export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTalk, onMission }: Props) {
   const s = useStore();
   const now = useNow();
   const visible = usePageVisible();
@@ -28,6 +34,8 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Pr
   const level = levelOf(s.xp);
   const inLevel = s.xp % XP_PER_LEVEL;
   const done = s.doneToday.length;
+  const pet = getCompanion(s.companion!);
+  const suggested = s.suggested ? getMission(s.suggested) : undefined;
 
   // o companheiro passeia devagar pelo chão (desligado com movimento reduzido ou à noite)
   const [pos, setPos] = useState({ x: 32, flip: false, walking: false, ms: 0 });
@@ -73,8 +81,9 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Pr
       <Landscape date={now} class="home__land">
         <header class={`home__top ${darkSky ? 'on-dark' : ''}`}>
           <Logo size={30} />
-          <button type="button" class="icon-btn" onClick={onOpenSettings} aria-label="Configurações">
+          <button type="button" class="icon-btn has-star" onClick={onOpenSettings} aria-label="Configurações">
             <Icon name="gear" />
+            <NewStar id="config" label="Novidade: letras maiores nas configurações" />
           </button>
         </header>
         <div class={`home__hello ${darkSky ? 'on-dark' : ''}`}>
@@ -108,6 +117,33 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Pr
             {done}/{DAILY_TASKS.length} hoje
           </span>
         </button>
+
+        <section class="section">
+          <h2 class="section-title">{pet.name}</h2>
+          <div class="card talk-card has-star">
+            <span class="talk-card__avatar" aria-hidden="true">
+              <img src={poseUrl(s.companion!, 'parado')} alt="" width={48} height={48} />
+            </span>
+            <span class="grow">
+              <strong>Como você está agora?</strong>
+              <span class="muted small block">Responda algumas perguntas e receba uma missão para o seu momento.</span>
+            </span>
+            <button type="button" class="btn btn--sm" onClick={onTalk}>
+              Conversar
+            </button>
+            <NewStar id="conversa" label="Novidade: toque em Conversar" />
+          </div>
+          {suggested && (
+            <button type="button" class="mission-card mission-card--main mt" onClick={() => onMission(suggested.id)}>
+              <span class="small">Missão sugerida para hoje · {suggested.durationMinutes} min</span>
+              <strong>{suggested.title}</strong>
+              <span class="small">{suggested.summary}</span>
+              <span class="mission-card__go">
+                Começar <Icon name="play" size={18} />
+              </span>
+            </button>
+          )}
+        </section>
 
         <section class="section">
           <h2 class="section-title">Dica do dia</h2>

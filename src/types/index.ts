@@ -42,4 +42,14 @@ export interface AppState {
   doneToday: string[];
   /** Conquistas obtidas: permanentes, nunca são retiradas. */
   badges: string[];
+  /** Missões concluídas hoje (dão XP uma vez por dia cada). */
+  missionsToday: string[];
+  /** Total de missões já concluídas (só cresce). */
+  missionsTotal: number;
+  /** Missão sugerida pelo companheiro hoje (some ao virar o dia). */
+  suggested: string | null;
+  /** Novidades já vistas (as estrelinhas somem depois). */
+  seen: string[];
+  /** Letras maiores, para leitura mais confortável. */
+  largeText: boolean;
 }

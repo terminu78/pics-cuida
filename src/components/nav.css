@@ -33,7 +33,7 @@
   transition: background 0.25s var(--ease);
 }
 .bottom-nav__label {
-  font-size: 0.68rem;
+  font-size: 11px; /* fixo: com "letras maiores" os nomes não cabem em 5 colunas */
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;

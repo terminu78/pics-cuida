@@ -31,10 +31,10 @@ export function replaceState(s: AppState) {
   listeners.forEach((l) => l());
 }
 
-/** Virou o dia: as tarefas recomeçam. O XP já ganho nunca é retirado. */
+/** Virou o dia: tarefas e missões do dia recomeçam. O XP já ganho nunca é retirado. */
 export function rollDay() {
   const t = todayKey();
-  if (state.day !== t) setState({ day: t, doneToday: [] });
+  if (state.day !== t) setState({ day: t, doneToday: [], missionsToday: [], suggested: null });
 }
 
 export function useStore(): AppState {
@@ -55,4 +55,9 @@ if (typeof window !== 'undefined') {
   };
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => document.hidden && flush());
+}
+
+/** Marca uma novidade como vista (a estrelinha some). */
+export function markSeen(id: string) {
+  if (!state.seen.includes(id)) setState({ seen: [...state.seen, id] });
 }

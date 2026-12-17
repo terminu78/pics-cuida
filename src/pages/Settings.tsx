@@ -1,15 +1,19 @@
 import { useState } from 'preact/hooks';
 import type { ThemePref } from '../types';
-import { freezeSaves, setState, useStore } from '../hooks/useStore';
+import { freezeSaves, markSeen, setState, useStore } from '../hooks/useStore';
+import { useEffect } from 'preact/hooks';
 import { wipeAll } from '../services/storage';
 import { Icon } from '../components/Icon';
 import { useInstall } from '../services/pwa';
 
-function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, hint, checked, onChange, star }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; star?: boolean }) {
   return (
     <label class="list-row toggle-row">
       <span class="grow">
-        <strong>{label}</strong>
+        <strong>
+          {label}
+          {star && <span class="new-star new-star--inline" role="img" aria-label="Novidade"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M12 2.5l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7l-5.8 3.4 1.5-6.5-5-4.4 6.6-.6z" /></svg></span>}
+        </strong>
         {hint && <span class="muted small block">{hint}</span>}
       </span>
       <input type="checkbox" role="switch" class="switch" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
@@ -46,6 +50,8 @@ function InstallCard() {
 
 export function Settings({ onBack }: { onBack: () => void }) {
   const s = useStore();
+  const [hadStar] = useState(() => !s.seen.includes('config'));
+  useEffect(() => markSeen('config'), []);
   const [confirm, setConfirm] = useState(false);
   const themes: { id: ThemePref; label: string }[] = [
     { id: 'auto', label: 'Automático' },
@@ -78,6 +84,13 @@ export function Settings({ onBack }: { onBack: () => void }) {
           ))}
         </div>
         <div class="card list mt">
+          <Toggle
+            label="Letras maiores"
+            hint="Textos e botões um pouco maiores, para ler com mais conforto."
+            star={hadStar}
+            checked={s.largeText}
+            onChange={(v) => setState({ largeText: v })}
+          />
           <Toggle label="Animações reduzidas" hint="Menos movimento na tela." checked={s.reduceMotion} onChange={(v) => setState({ reduceMotion: v })} />
           <Toggle label="Sons" hint="Sons suaves nas atividades (em breve)." checked={s.sound} onChange={(v) => setState({ sound: v })} />
           <label class="list-row">

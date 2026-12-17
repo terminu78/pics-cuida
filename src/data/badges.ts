@@ -14,6 +14,8 @@ export const BADGES: Badge[] = [
   { id: 'agua', name: 'Gota a gota', icon: 'drop', earned: (s) => s.doneToday.includes('agua') },
   { id: 'nivel2', name: 'Novo horizonte', icon: 'path', earned: (s) => levelOf(s.xp) >= 2 },
   { id: 'dia', name: 'Dia completo', icon: 'sparkle', earned: (s) => s.doneToday.length >= DAILY_TASKS.length },
+  { id: 'missao1', name: 'Primeira missão', icon: 'check', earned: (s) => s.missionsTotal >= 1 },
+  { id: 'missao10', name: 'Dez cuidados', icon: 'heart', earned: (s) => s.missionsTotal >= 10 },
   { id: 'nivel5', name: 'Explorador', icon: 'leaf', earned: (s) => levelOf(s.xp) >= 5 },
 ];
 

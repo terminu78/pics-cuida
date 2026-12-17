@@ -23,10 +23,19 @@ export const defaultState = (): AppState => ({
   day: todayKey(),
   doneToday: [],
   badges: [],
+  missionsToday: [],
+  missionsTotal: 0,
+  suggested: null,
+  seen: [],
+  largeText: false,
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
+
+/** Lista de textos curtos, com limite de itens (dados inválidos são descartados). */
+const strList = (v: unknown, max: number): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, max) : [];
 
 export function sanitize(raw: unknown): AppState {
   const d = defaultState();
@@ -45,9 +54,12 @@ export function sanitize(raw: unknown): AppState {
     doneToday: Array.isArray(r.doneToday)
       ? r.doneToday.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 50)
       : [],
-    badges: Array.isArray(r.badges)
-      ? r.badges.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 200)
-      : [],
+    badges: strList(r.badges, 200),
+    missionsToday: strList(r.missionsToday, 100),
+    missionsTotal: isInt(r.missionsTotal, 0, 10_000_000) ? r.missionsTotal : 0,
+    suggested: typeof r.suggested === 'string' && r.suggested.length < 40 ? r.suggested : null,
+    seen: strList(r.seen, 100),
+    largeText: typeof r.largeText === 'boolean' ? r.largeText : false,
   };
 }
 

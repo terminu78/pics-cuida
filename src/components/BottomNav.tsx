@@ -1,5 +1,6 @@
 import type { IconName, Tab } from '../types';
 import { Icon } from './Icon';
+import { NewStar } from './NewStar';
 import './nav.css';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -21,8 +22,9 @@ export function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => v
           aria-current={tab === t.id ? 'page' : undefined}
           onClick={() => onChange(t.id)}
         >
-          <span class="bottom-nav__icon">
+          <span class="bottom-nav__icon has-star">
             <Icon name={t.icon} size={22} />
+            {t.id === 'autocuidado' && <NewStar id="missoes" label="Novidade: missões de autocuidado" />}
           </span>
           <span class="bottom-nav__label">{t.label}</span>
         </button>

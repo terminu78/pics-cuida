@@ -15,13 +15,18 @@ import { Knowledge } from './pages/Knowledge';
 import { Settings } from './pages/Settings';
 import { Breathing } from './features/breathing/Breathing';
 import { EyeBreak } from './features/breathing/EyeBreak';
+import { CheckIn } from './features/checkin/CheckIn';
+import { MissionPlayer } from './features/missions/MissionPlayer';
+import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
+/** Camadas de tela cheia: atividades, conversa e missões ("m:<id>"). */
+export type OverlayId = ActivityId | 'conversa' | `m:${string}`;
 
 export function App() {
   const s = useStore();
   const [route, go] = useRoute();
-  const [activity, openActivity, closeActivity] = useOverlay<ActivityId>();
+  const [activity, openActivity, closeActivity, swapActivity] = useOverlay<OverlayId>();
   const [celebrate, setCelebrate] = useState(0);
   const update = useUpdateAvailable();
   const systemDark = useMedia('(prefers-color-scheme: dark)');
@@ -47,8 +52,9 @@ export function App() {
     const el = document.documentElement;
     el.dataset.theme = dark ? 'dark' : 'light';
     el.classList.toggle('reduce-motion', reduce);
+    el.classList.toggle('large-text', s.largeText);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121a20' : '#54758D');
-  }, [dark, reduce]);
+  }, [dark, reduce, s.largeText]);
 
   // ao trocar de tela: volta ao topo e leva o foco ao título (leitores de tela anunciam a nova tela)
   const first = useRef(true);
@@ -65,6 +71,14 @@ export function App() {
     }
   }, [route]);
 
+  const openTalk = () => {
+    markSeen('conversa');
+    openActivity('conversa');
+  };
+  // da conversa para a missão: troca a camada sem empilhar outro "voltar"
+  const startMission = (id: string) => swapActivity(`m:${id}`);
+  const missionId = activity?.startsWith('m:') ? activity.slice(2) : null;
+
   const finish = (id: ActivityId) => {
     completeTask(id);
     setCelebrate(Date.now());
@@ -76,13 +90,13 @@ export function App() {
 
   return (
     <>
-      <main class="screen" key={route}>
+      <main class="screen" key={route} inert={!!activity}>
         {route === 'configuracoes' ? (
           <Settings onBack={() => goBack(() => go('inicio'))} />
         ) : route === 'inicio' ? (
-          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} />
+          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} onTalk={openTalk} onMission={(id) => openActivity(`m:${id}`)} />
         ) : route === 'autocuidado' ? (
-          <SelfCare onActivity={openActivity} />
+          <SelfCare onActivity={openActivity} onMission={(id) => openActivity(`m:${id}`)} />
         ) : route === 'jornada' ? (
           <Journey />
         ) : route === 'companheiro' ? (
@@ -91,7 +105,9 @@ export function App() {
           <Knowledge />
         )}
       </main>
-      <BottomNav tab={tab} onChange={go} />
+      <div inert={!!activity}>
+        <BottomNav tab={tab} onChange={go} />
+      </div>
 
       {activity === 'respirar' && (
         <Overlay label="Exercício de respiração" onClose={closeActivity}>
@@ -101,6 +117,17 @@ export function App() {
       {activity === 'olhos' && (
         <Overlay label="Pausa visual" onClose={closeActivity}>
           <EyeBreak onDone={() => finish('olhos')} onClose={closeActivity} />
+        </Overlay>
+      )}
+
+      {activity === 'conversa' && (
+        <Overlay label="Conversa com o companheiro" onClose={closeActivity}>
+          <CheckIn companion={s.companion} onClose={closeActivity} onStart={startMission} />
+        </Overlay>
+      )}
+      {missionId && (
+        <Overlay label="Missão" onClose={closeActivity}>
+          <MissionPlayer key={missionId} id={missionId} companion={s.companion} onClose={closeActivity} onDone={() => setCelebrate(Date.now())} />
         </Overlay>
       )}
 
