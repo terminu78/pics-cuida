@@ -41,6 +41,6 @@
   50% { opacity: 0.2; }
 }
 
-.landscape--noite .lsc-window {
+.lsc-window {
   filter: drop-shadow(0 0 2px #f6d58e);
 }

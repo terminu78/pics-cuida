@@ -3,7 +3,7 @@ import type { Tab } from '../types';
 import type { ActivityId } from '../app';
 import { useStore } from '../hooks/useStore';
 import { getPeriod, greeting, useNow, usePageVisible } from '../hooks/useEnvironment';
-import { Landscape } from '../components/Landscape';
+import { Landscape, hourOf, isDarkSky, skyAt } from '../components/Landscape';
 import { Logo } from '../components/Logo';
 import { Icon } from '../components/Icon';
 import { Companion } from '../features/pet/Companion';
@@ -23,6 +23,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Pr
   const now = useNow();
   const visible = usePageVisible();
   const period = getPeriod(now, s.nightStart);
+  const darkSky = isDarkSky(skyAt(hourOf(now)));
   const tip = tipOfDay(now);
   const level = levelOf(s.xp);
   const inLevel = s.xp % XP_PER_LEVEL;
@@ -69,14 +70,14 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo }: Pr
 
   return (
     <div class="home">
-      <Landscape period={period} class="home__land">
-        <header class={`home__top ${period === 'noite' ? 'on-dark' : ''}`}>
+      <Landscape date={now} class="home__land">
+        <header class={`home__top ${darkSky ? 'on-dark' : ''}`}>
           <Logo size={30} />
           <button type="button" class="icon-btn" onClick={onOpenSettings} aria-label="Configurações">
             <Icon name="gear" />
           </button>
         </header>
-        <div class={`home__hello ${period === 'noite' ? 'on-dark' : ''}`}>
+        <div class={`home__hello ${darkSky ? 'on-dark' : ''}`}>
           <h1>
             {greeting(period)}
             {s.name ? `, ${s.name}` : ''}

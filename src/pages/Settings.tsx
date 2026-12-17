@@ -54,8 +54,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <Toggle label="Sons" hint="Sons suaves nas atividades (em breve)." checked={s.sound} onChange={(v) => setState({ sound: v })} />
           <label class="list-row">
             <span class="grow">
-              <strong>Horário noturno</strong>
-              <span class="muted small block">A paisagem escurece e o companheiro descansa.</span>
+              <strong>Hora de descanso</strong>
+              <span class="muted small block">A partir deste horário o companheiro dorme. O céu segue a hora do celular.</span>
             </span>
             <select class="select" value={s.nightStart} onChange={(e) => setState({ nightStart: Number(e.currentTarget.value) })}>
               {[17, 18, 19, 20, 21, 22, 23].map((h) => (

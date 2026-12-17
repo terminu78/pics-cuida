@@ -1,8 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { CompanionId } from '../types';
 import { setState } from '../hooks/useStore';
-import { getPeriod, useNow } from '../hooks/useEnvironment';
-import { getState } from '../hooks/useStore';
+import { useNow } from '../hooks/useEnvironment';
 import { Landscape } from '../components/Landscape';
 import { Logo } from '../components/Logo';
 import { CompanionPicker } from './CompanionPicker';
@@ -13,12 +12,12 @@ export function Onboarding() {
   const [step, setStep] = useState(0);
   const [pick, setPick] = useState<CompanionId>('preguica');
   const [name, setName] = useState('');
-  const period = getPeriod(useNow(), getState().nightStart);
+  const now = useNow();
 
   if (step === 0)
     return (
       <div class="onb">
-        <Landscape period={period} class="onb__land">
+        <Landscape date={now} class="onb__land">
           <div class="onb__pet">
             <Companion id="preguica" height={96} talk={false} />
           </div>

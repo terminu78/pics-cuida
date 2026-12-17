@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { CompanionId, PetMode } from '../types';
 import { setState, useStore } from '../hooks/useStore';
-import { getPeriod, useNow } from '../hooks/useEnvironment';
+import { useNow } from '../hooks/useEnvironment';
 import { getCompanion } from '../data/companions';
 import { Landscape } from '../components/Landscape';
 import { Icon } from '../components/Icon';
@@ -17,7 +17,7 @@ const MODES: { id: PetMode; label: string }[] = [
 
 export function MyCompanion({ reduce }: { reduce: boolean }) {
   const s = useStore();
-  const period = getPeriod(useNow(), s.nightStart);
+  const now = useNow();
   const [mode, setMode] = useState<PetMode>('idle');
   const [swap, setSwap] = useState(false);
   const [pick, setPick] = useState<CompanionId>(s.companion!);
@@ -46,7 +46,7 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
 
   return (
     <div>
-      <Landscape period={period} class="pet-stage">
+      <Landscape date={now} class="pet-stage">
         <div class="pet-stage__pet">
           <Companion id={s.companion!} height={150} mode={mode} />
         </div>

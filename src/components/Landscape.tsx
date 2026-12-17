@@ -1,46 +1,93 @@
 import type { ComponentChildren } from 'preact';
-import type { Period } from '../types';
+import { hourOf, isDarkSky, orbAt, skyAt, type Sky } from './sky';
 import './landscape.css';
 
 /**
  * Paisagem contemplativa em SVG vetorial: poucos KB, nítida em qualquer tela.
- * Manhã, tarde e noite mudam só as cores e os astros; as formas são as mesmas.
+ * As cores e a posição do sol/lua seguem a hora do celular (ver sky.ts).
+ *
+ * O relevo é descrito por dados (curvas de Bézier). Casas e árvores calculam a altura do
+ * terreno no ponto exato onde ficam, então sempre "pisam" no chão, nunca flutuam.
  */
-interface Palette {
-  skyTop: string;
-  skyBottom: string;
-  haze: string;
-  orb: string;
-  orbGlow: string;
-  far: string;
-  farSnow: string;
-  mid: string;
-  near: string;
-  front: string;
-  wall: string;
-  roof: string;
-  window: string;
-  pine: string;
-  pineLight: string;
-  cloud: string;
+type Seg = [number, number, number, number, number, number];
+interface Hill {
+  start: [number, number];
+  segs: Seg[];
 }
 
-const PALETTES: Record<Period, Palette> = {
-  manha: {
-    skyTop: '#9DBDCE', skyBottom: '#F2E8D8', haze: '#F7F1E6', orb: '#FFF6DF', orbGlow: '#FBE9C4',
-    far: '#B4C8D2', farSnow: '#E6EDEF', mid: '#93AC9C', near: '#77917B', front: '#5E7B68',
-    wall: '#F1ECE1', roof: '#54758D', window: '#A9C6D5', pine: '#405E50', pineLight: '#4F6E5D', cloud: '#FFFFFF',
-  },
-  tarde: {
-    skyTop: '#6F95AE', skyBottom: '#EBCFAF', haze: '#F1DCC2', orb: '#FFE9BF', orbGlow: '#F3C99A',
-    far: '#9DB0BC', farSnow: '#E4E2DC', mid: '#86A08D', near: '#6C8872', front: '#4F6B5A',
-    wall: '#EFE3D2', roof: '#4E6C82', window: '#F3D9A8', pine: '#3A5649', pineLight: '#48665A', cloud: '#FBEFE2',
-  },
-  noite: {
-    skyTop: '#101B26', skyBottom: '#2E4357', haze: '#3A5066', orb: '#EAE5D9', orbGlow: '#5C7489',
-    far: '#2A3C4C', farSnow: '#4A5E70', mid: '#253A33', near: '#1F322B', front: '#182822',
-    wall: '#3E4E57', roof: '#24323C', window: '#F6D58E', pine: '#13211B', pineLight: '#1A2B24', cloud: '#3D5266',
-  },
+const MID: Hill = {
+  start: [0, 212],
+  segs: [
+    [60, 190, 112, 194, 162, 208],
+    [214, 222, 262, 184, 322, 188],
+    [352, 190, 374, 197, 390, 202],
+  ],
+};
+const NEAR: Hill = {
+  start: [0, 246],
+  segs: [
+    [70, 226, 140, 230, 200, 242],
+    [262, 256, 322, 236, 390, 240],
+  ],
+};
+
+const hillPath = (h: Hill) =>
+  `M${h.start[0]} ${h.start[1]} ` + h.segs.map((s) => `C${s.join(' ')}`).join(' ') + ' L390 300 L0 300Z';
+
+/** Altura (y) do relevo na posição x. */
+function groundY(h: Hill, x: number): number {
+  let [x0, y0] = h.start;
+  for (const [c1x, c1y, c2x, c2y, x3, y3] of h.segs) {
+    if (x <= x3) {
+      // x cresce sempre ao longo de cada curva: busca binária pelo t correspondente
+      const bez = (t: number, a: number, b: number, c: number, d: number) => {
+        const u = 1 - t;
+        return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+      };
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 24; i++) {
+        const m = (lo + hi) / 2;
+        if (bez(m, x0, c1x, c2x, x3) < x) lo = m;
+        else hi = m;
+      }
+      return bez((lo + hi) / 2, y0, c1y, c2y, y3);
+    }
+    x0 = x3;
+    y0 = y3;
+  }
+  return y0;
+}
+
+/** Base apoiada no ponto mais baixo do terreno sob o objeto, afundada 1 unidade. */
+const baseY = (h: Hill, x0: number, x1: number) => Math.max(groundY(h, x0), groundY(h, x1)) + 1;
+
+const pine = (hill: Hill, x: number, h: number, c: string, c2: string, key: string) => {
+  const y = baseY(hill, x - 1, x + 1) + 0.5;
+  return (
+    <g key={key} transform={`translate(${x} ${y.toFixed(2)})`}>
+      <rect x={-0.6} y={-h * 0.14} width={1.2} height={h * 0.16} fill={c} />
+      <path d={`M0 ${-h} L${h * 0.28} ${-h * 0.42} L${-h * 0.28} ${-h * 0.42}Z`} fill={c2} />
+      <path d={`M0 ${-h * 0.72} L${h * 0.36} ${-h * 0.1} L${-h * 0.36} ${-h * 0.1}Z`} fill={c} />
+    </g>
+  );
+};
+
+/** Casa com 12×8 unidades; (x) é o canto esquerdo. Tem um pequeno alicerce que entra no chão. */
+const house = (hill: Hill, x: number, s: number, p: Sky, key: string) => {
+  const w = 12 * s;
+  const y = baseY(hill, x, x + w); // linha do chão sob a casa
+  const lit = p.lights > 0.05;
+  return (
+    <g key={key} transform={`translate(${x} ${(y - 8 * s).toFixed(2)}) scale(${s})`}>
+      {/* alicerce: desce abaixo do terreno para não deixar fresta na encosta */}
+      <rect x={-0.5} y={6} width={13} height={6} fill={p.mid} />
+      <rect x={0} y={0} width={12} height={8} fill={p.wall} />
+      <path d="M-1.5 0.5 L6 -6 L13.5 0.5Z" fill={p.roof} />
+      <rect x={2} y={2.5} width={3} height={3} fill={p.window} class={lit ? 'lsc-window' : undefined} style={lit ? { opacity: 0.6 + p.lights * 0.4 } : undefined} />
+      <rect x={7.5} y={3} width={2.6} height={5} fill={p.roof} opacity={0.7} />
+    </g>
+  );
 };
 
 // estrelas em posições fixas (sem aleatoriedade a cada renderização)
@@ -51,37 +98,14 @@ const STARS = Array.from({ length: 34 }, (_, i) => ({
   tw: i % 4 === 0,
 }));
 
-const pine = (x: number, y: number, h: number, c: string, c2: string, key: string) => (
-  <g key={key} transform={`translate(${x} ${y})`}>
-    <rect x={-0.6} y={-h * 0.12} width={1.2} height={h * 0.14} fill={c} />
-    <path d={`M0 ${-h} L${h * 0.28} ${-h * 0.42} L${-h * 0.28} ${-h * 0.42}Z`} fill={c2} />
-    <path d={`M0 ${-h * 0.72} L${h * 0.36} ${-h * 0.1} L${-h * 0.36} ${-h * 0.1}Z`} fill={c} />
-  </g>
-);
+export function Landscape({ date, children, class: cls = '' }: { date: Date; children?: ComponentChildren; class?: string }) {
+  const hour = hourOf(date);
+  const p = skyAt(hour);
+  const orb = orbAt(hour);
+  const dark = isDarkSky(p);
 
-const house = (x: number, y: number, s: number, p: Palette, key: string) => (
-  <g key={key} transform={`translate(${x} ${y}) scale(${s})`}>
-    <rect x={0} y={0} width={12} height={8} fill={p.wall} />
-    <path d="M-1.5 0.5 L6 -6 L13.5 0.5Z" fill={p.roof} />
-    <rect x={2} y={2.5} width={3} height={3} fill={p.window} class="lsc-window" />
-    <rect x={7.5} y={3} width={2.6} height={5} fill={p.roof} opacity={0.7} />
-  </g>
-);
-
-export function Landscape({
-  period,
-  children,
-  class: cls = '',
-}: {
-  period: Period;
-  children?: ComponentChildren;
-  class?: string;
-}) {
-  const p = PALETTES[period];
-  const night = period === 'noite';
-  const orb = period === 'manha' ? { x: 300, y: 78 } : period === 'tarde' ? { x: 82, y: 112 } : { x: 316, y: 58 };
   return (
-    <div class={`landscape landscape--${period} ${cls}`} style={{ '--front': p.front } as Record<string, string>}>
+    <div class={`landscape ${dark ? 'landscape--dark' : ''} ${cls}`} style={{ '--front': p.front } as Record<string, string>}>
       <svg class="landscape__svg" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
           <linearGradient id="lsc-sky" x1="0" y1="0" x2="0" y2="1">
@@ -96,25 +120,28 @@ export function Landscape({
             <stop offset="0" stop-color={p.haze} stop-opacity="0" />
             <stop offset="1" stop-color={p.haze} stop-opacity="0.55" />
           </linearGradient>
+          {/* lua crescente recortada por máscara: funciona sobre qualquer cor de céu */}
+          <mask id="lsc-moon">
+            <circle cx={orb.x} cy={orb.y} r="13" fill="#fff" />
+            <circle cx={orb.x + 5} cy={orb.y - 4} r="12" fill="#000" />
+          </mask>
         </defs>
 
         <rect width="390" height="300" fill="url(#lsc-sky)" />
 
-        {night && (
-          <g class="lsc-stars">
+        {p.stars > 0.02 && (
+          <g class="lsc-stars" opacity={p.stars}>
             {STARS.map((s, i) => (
               <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#F7F7F3" class={s.tw ? 'lsc-twinkle' : undefined} style={{ animationDelay: `${(i % 7) * 0.6}s` }} opacity={0.75} />
             ))}
           </g>
         )}
 
-        {/* sol ou lua */}
+        {/* sol ou lua, no arco do céu conforme a hora */}
         <circle cx={orb.x} cy={orb.y} r="60" fill="url(#lsc-glow)" />
-        <circle cx={orb.x} cy={orb.y} r={night ? 13 : 20} fill={p.orb} />
-        {night && <circle cx={orb.x + 5} cy={orb.y - 4} r="12" fill={p.skyTop} opacity="0.92" />}
+        {orb.sun ? <circle cx={orb.x} cy={orb.y} r="20" fill={p.orb} /> : <rect width="390" height="300" fill="#EAE5D9" mask="url(#lsc-moon)" />}
 
-        {/* nuvens em deriva lenta */}
-        <g class="lsc-clouds" fill={p.cloud} opacity={night ? 0.35 : 0.75}>
+        <g class="lsc-clouds" fill={p.cloud} opacity={p.cloudOp}>
           <g class="lsc-cloud lsc-cloud--a">
             <ellipse cx="70" cy="60" rx="26" ry="6" />
             <ellipse cx="84" cy="55" rx="14" ry="7" />
@@ -131,16 +158,16 @@ export function Landscape({
         <rect y="150" width="390" height="90" fill="url(#lsc-haze)" />
 
         {/* colinas do meio com a vila */}
-        <path d="M0 212 C60 190 112 194 162 208 C214 222 262 184 322 188 C352 190 374 197 390 202 L390 300 L0 300Z" fill={p.mid} />
-        {house(250, 189, 1, p, 'h1')}
-        {house(270, 185, 0.85, p, 'h2')}
-        {house(232, 196, 0.75, p, 'h3')}
-        {[300, 307, 313].map((x, i) => pine(x, 190 + i, 14 - i * 2, p.pine, p.pineLight, `mp${i}`))}
+        <path d={hillPath(MID)} fill={p.mid} />
+        {house(MID, 228, 0.75, p, 'h3')}
+        {house(MID, 246, 1, p, 'h1')}
+        {house(MID, 266, 0.85, p, 'h2')}
+        {[300, 307, 313].map((x, i) => pine(MID, x, 14 - i * 2, p.pine, p.pineLight, `mp${i}`))}
 
         {/* colina próxima com pinheiros */}
-        <path d="M0 246 C70 226 140 230 200 242 C262 256 322 236 390 240 L390 300 L0 300Z" fill={p.near} />
-        {[22, 34, 44, 58].map((x, i) => pine(x, 240 - (i % 2) * 3, 26 - (i % 3) * 4, p.pine, p.pineLight, `np${i}`))}
-        {[340, 352, 366].map((x, i) => pine(x, 240 - (i % 2) * 2, 30 - i * 4, p.pine, p.pineLight, `rp${i}`))}
+        <path d={hillPath(NEAR)} fill={p.near} />
+        {[22, 34, 44, 58].map((x, i) => pine(NEAR, x, 26 - (i % 3) * 4, p.pine, p.pineLight, `np${i}`))}
+        {[340, 352, 366].map((x, i) => pine(NEAR, x, 30 - i * 4, p.pine, p.pineLight, `rp${i}`))}
 
         {/* chão onde o companheiro fica */}
         <path d="M0 274 C90 266 290 266 390 272 L390 300 L0 300Z" fill={p.front} />
@@ -150,3 +177,5 @@ export function Landscape({
     </div>
   );
 }
+
+export { isDarkSky, skyAt, hourOf };
