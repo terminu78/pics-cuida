@@ -27,7 +27,8 @@ export type IconName =
   | 'play'
   | 'swap'
   | 'external'
-  | 'ball';
+  | 'ball'
+  | 'coin';
 
 export interface AppState {
   v: 1;
@@ -60,4 +61,10 @@ export interface AppState {
   wateredDay: string;
   /** Cenário (região) escolhido para o Início. */
   scene: SceneId;
+  /** Moedas para acessórios (só diminuem ao comprar). */
+  coins: number;
+  /** Maior nível já alcançado: o bônus de nível vem uma vez só. */
+  bestLevel: number;
+  owned: string[];
+  wearing: string[];
 }

@@ -1,8 +1,16 @@
-import { DAILY_TASKS } from '../data/activities';
+import { DAILY_TASKS, levelOf } from '../data/activities';
+import { COINS, getAccessory } from '../data/accessories';
 import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
 import { todayKey } from './storage';
+
+/** Bônus de moedas ao chegar a um nível novo (só na primeira vez em cada nível). */
+function levelBonus() {
+  const s = getState();
+  const lv = levelOf(s.xp);
+  if (lv > s.bestLevel) setState({ bestLevel: lv, coins: s.coins + COINS.level * (lv - s.bestLevel) });
+}
 
 /** Marca uma tarefa do dia como feita e soma o XP (uma vez por dia). */
 export function completeTask(id: string) {
@@ -10,7 +18,8 @@ export function completeTask(id: string) {
   const t = DAILY_TASKS.find((x) => x.id === id);
   const s = getState();
   if (!t || s.doneToday.includes(id)) return false;
-  setState({ doneToday: [...s.doneToday, id], xp: s.xp + t.xp });
+  setState({ doneToday: [...s.doneToday, id], xp: s.xp + t.xp, coins: s.coins + COINS.task });
+  levelBonus();
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
   return true;
@@ -21,7 +30,8 @@ export function undoTask(id: string) {
   const t = DAILY_TASKS.find((x) => x.id === id);
   const s = getState();
   if (!t || !s.doneToday.includes(id)) return;
-  setState({ doneToday: s.doneToday.filter((x) => x !== id), xp: Math.max(0, s.xp - t.xp) });
+  // correção de engano: devolve o que a marcação deu (sem ficar negativo)
+  setState({ doneToday: s.doneToday.filter((x) => x !== id), xp: Math.max(0, s.xp - t.xp), coins: Math.max(0, s.coins - COINS.task) });
 }
 
 /** Conclui uma missão. Dá XP na primeira vez do dia; repetir é livre (sem XP extra). */
@@ -35,10 +45,12 @@ export function completeMission(id: string): number {
     missionsToday: first ? [...s.missionsToday, id] : s.missionsToday,
     missionsTotal: s.missionsTotal + 1,
     xp: s.xp + (first ? m.xpReward : 0),
+    coins: s.coins + (first ? COINS.mission : 0),
     suggested: s.suggested === id ? null : s.suggested,
   });
   // movimento conta para a tarefa do dia "Caminhar ou alongar"
   if (!['anxiety', 'stress'].includes(m.category)) completeTask('mover');
+  levelBonus();
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
   return first ? m.xpReward : 0;
@@ -50,8 +62,27 @@ export function waterPlant() {
   const s = getState();
   const t = todayKey();
   if (s.wateredDay === t) return false;
-  setState({ wateredDay: t, plantWater: s.plantWater + 1 });
+  setState({ wateredDay: t, plantWater: s.plantWater + 1, coins: s.coins + COINS.water });
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
   return true;
+}
+
+/** Compra um acessório e já veste (troca o que estiver no mesmo lugar do corpo). */
+export function buyAccessory(id: string): boolean {
+  const a = getAccessory(id);
+  const s = getState();
+  if (!a || s.owned.includes(id) || s.coins < a.price) return false;
+  setState({ coins: s.coins - a.price, owned: [...s.owned, id] });
+  toggleWear(id);
+  return true;
+}
+
+/** Veste ou tira. No mesmo lugar do corpo cabe um acessório por vez. */
+export function toggleWear(id: string) {
+  const a = getAccessory(id);
+  const s = getState();
+  if (!a || !s.owned.includes(id)) return;
+  if (s.wearing.includes(id)) setState({ wearing: s.wearing.filter((x) => x !== id) });
+  else setState({ wearing: [...s.wearing.filter((x) => getAccessory(x)?.slot !== a.slot), id] });
 }

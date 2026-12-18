@@ -528,3 +528,12 @@ main h1:focus { outline: none; }
 .home__hello.on-dark h1,
 .home__hello.on-dark p { text-shadow: 0 1px 10px rgba(8, 16, 24, 0.7); }
 .home__hello:not(.on-dark) h1 { text-shadow: 0 1px 10px rgba(247, 247, 243, 0.6); }
+
+/* ---------- loja de acessórios ---------- */
+.coins { display: flex; align-items: center; gap: 6px; color: #9a7a2c; font-size: 1.05rem; margin: 4px 0 10px; }
+.coins strong { color: var(--text); font-size: 1.25rem; }
+.shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shop__item { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 12px 6px; text-align: center; border: 2px solid transparent; }
+.shop__item.is-on { border-color: var(--primary); }
+.shop__item img { width: 72px; height: 64px; object-fit: contain; }
+.shop__item strong { font-size: 0.85rem; line-height: 1.2; }

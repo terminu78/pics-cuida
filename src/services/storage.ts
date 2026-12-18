@@ -1,5 +1,7 @@
 import type { AppState, CompanionId, SceneId, ThemePref } from '../types';
 import { SCENES } from '../data/scenes';
+import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
+import { levelOf } from '../data/activities';
 import { COMPANION_IDS } from '../data/companions';
 import { DIARY_KEY } from './diary';
 
@@ -33,6 +35,10 @@ export const defaultState = (): AppState => ({
   plantWater: 0,
   wateredDay: '',
   scene: 'montanha',
+  coins: 0,
+  bestLevel: 1,
+  owned: [],
+  wearing: [],
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -46,6 +52,8 @@ export function sanitize(raw: unknown): AppState {
   const d = defaultState();
   if (!raw || typeof raw !== 'object') return d;
   const r = raw as Record<string, unknown>;
+  const owned = strList(r.owned, 50).filter((x) => ACCESSORY_IDS.includes(x));
+  const xp = isInt(r.xp, 0, 10_000_000) ? r.xp : 0;
   return {
     v: 1,
     companion: COMPANION_IDS.includes(r.companion as CompanionId) ? (r.companion as CompanionId) : null,
@@ -54,7 +62,7 @@ export function sanitize(raw: unknown): AppState {
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : d.reduceMotion,
     sound: typeof r.sound === 'boolean' ? r.sound : d.sound,
     nightStart: isInt(r.nightStart, 16, 23) ? r.nightStart : d.nightStart,
-    xp: isInt(r.xp, 0, 10_000_000) ? r.xp : 0,
+    xp,
     day: typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day) ? r.day : d.day,
     doneToday: Array.isArray(r.doneToday)
       ? r.doneToday.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 50)
@@ -66,6 +74,11 @@ export function sanitize(raw: unknown): AppState {
     seen: strList(r.seen, 100),
     largeText: typeof r.largeText === 'boolean' ? r.largeText : false,
     plantWater: isInt(r.plantWater, 0, 100_000) ? r.plantWater : 0,
+    coins: isInt(r.coins, 0, 10_000_000) ? r.coins : 0,
+    // quem já tinha XP antes das moedas não recebe bônus retroativo de uma vez
+    bestLevel: isInt(r.bestLevel, 1, 1_000_000) ? Math.max(r.bestLevel, 1) : levelOf(xp),
+    owned,
+    wearing: cleanWearing(strList(r.wearing, 10), owned),
     scene: SCENES.some((x) => x.id === r.scene) ? (r.scene as SceneId) : 'montanha',
     wateredDay: typeof r.wateredDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wateredDay) ? r.wateredDay : '',
   };

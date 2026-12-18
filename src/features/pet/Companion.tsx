@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CompanionId, PetMode, Pose } from '../../types';
 import { getCompanion, poseSize, poseUrl } from '../../data/companions';
+import { accessoryUrl, anchorFor, getAccessory } from '../../data/accessories';
 import { usePageVisible } from '../../hooks/useEnvironment';
 import './companion.css';
 
@@ -19,6 +20,8 @@ interface Props {
   onTap?: () => void;
   /** Fala vinda de fora (ex.: ao regar a planta). Muda o `n` para mostrar de novo. */
   say?: { text: string; n: number };
+  /** Acessórios vestidos (ids). */
+  wear?: string[];
 }
 
 /**
@@ -27,7 +30,7 @@ interface Props {
  * sem atraso nem piscadas de carregamento. Animações são CSS (transform/opacity),
  * que o navegador acelera na GPU.
  */
-export function Companion({ id, mode = 'idle', height = 120, flip = false, walking = false, talk = true, onTap, say }: Props) {
+export function Companion({ id, mode = 'idle', height = 120, flip = false, walking = false, talk = true, onTap, say, wear }: Props) {
   const info = getCompanion(id);
   const visible = usePageVisible();
   const [blink, setBlink] = useState(false);
@@ -123,6 +126,32 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
                 decoding="async"
                 draggable={false}
                 class={`pet__img ${p === pose ? 'is-on' : ''}`}
+              />
+            );
+          })}
+          {wear?.map((wid) => {
+            const a = getAccessory(wid);
+            const anc = a && anchorFor(id, pose, a);
+            if (!a || !anc) return null;
+            const [pw, ph] = poseSize(id, pose);
+            const [ax, ay, aw, rot] = anc;
+            const w = aw * pw * k;
+            return (
+              <img
+                key={wid}
+                src={accessoryUrl(wid)}
+                width={Math.round(w)}
+                height={Math.round((w * a.size[1]) / a.size[0])}
+                alt=""
+                decoding="async"
+                draggable={false}
+                class="pet__acc"
+                style={{
+                  left: `calc(50% + ${((ax - 0.5) * pw * k).toFixed(1)}px)`,
+                  top: `${(height - ph * k + ay * ph * k).toFixed(1)}px`,
+                  transformOrigin: `${a.origin[0] * 100}% ${a.origin[1] * 100}%`,
+                  transform: `translate(${-a.origin[0] * 100}%, ${-a.origin[1] * 100}%) rotate(${rot}deg)`,
+                }}
               />
             );
           })}

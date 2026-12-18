@@ -26,6 +26,7 @@
 - **Brincar no cenário**: regar a plantinha uma vez por dia (ela cresce até florir e nunca murcha), jogar a bolinha, descansar na grama (o companheiro também deita depois de uma atividade) e uma borboleta que passeia de dia.
 - **Regiões**: cenários do Início para escolher em Minha jornada (Montanha, Floresta no nível 3, Campo florido no nível 5).
 - **Diário de humor**: rostinho do humor e uma anotação opcional. Fica só no aparelho e pode ser protegido com senha (AES-GCM 256, chave derivada com PBKDF2-SHA-256, 400 mil iterações). A senha não é guardada nem recuperável; o diário tranca sozinho após 1 minuto em segundo plano.
+- **Moedas e acessórios** (arte autoral): flor no cabelo, cachecol listrado e chapéu de palha, posicionados em cada companheiro e pose. Moedas vêm de tarefas (+3), missões (+5, 1ª vez no dia), regar a planta (+2) e cada nível novo (+20); nunca somem por ausência.
 
 ## Desempenho
 - Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.

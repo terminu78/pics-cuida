@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { getState } from '../../hooks/useStore';
 import type { CompanionId } from '../../types';
 import { getMission, categoryInfo } from '../../data/missions';
 import { completeMission } from '../../services/progress';
@@ -47,7 +48,7 @@ export function MissionPlayer({ id, companion, onClose, onDone }: { id: string; 
 
       {xp !== null ? (
         <div class="mission__body mission__done">
-          <Companion id={companion} height={130} mode="happy" talk={false} />
+          <Companion id={companion} height={130} mode="happy" talk={false} wear={getState().wearing} />
           <h2>Missão concluída!</h2>
           <p class="mission__note">{m.companionNote}</p>
           {xp > 0 ? <p class="chip">+{xp} XP</p> : <p class="small muted">Você já fez esta missão hoje. Repetir também faz bem!</p>}

@@ -228,6 +228,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             walking={pos.walking && !party}
             mode={petMode}
             say={say}
+            wear={s.wearing}
             onTap={() => act === 'rest' && (cancel(), setAct(null))}
           />
         </div>

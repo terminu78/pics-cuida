@@ -204,3 +204,10 @@
 .pet--rest .pet__body {
   animation: pet-sleep 5s ease-in-out infinite;
 }
+
+/* acessórios: acompanham a pose, o giro (flip) e as animações do corpo */
+.pet__acc {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}

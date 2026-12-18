@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CompanionId } from '../../types';
 import { CHECKIN, SUPPORT_TEXT, type CheckinOption } from '../../data/checkin';
 import { getMission } from '../../data/missions';
-import { setState } from '../../hooks/useStore';
+import { getState, setState } from '../../hooks/useStore';
 import { getCompanion } from '../../data/companions';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
@@ -42,7 +42,7 @@ export function CheckIn({ companion, onClose, onStart }: { companion: CompanionI
       </header>
 
       <div class="checkin__pet">
-        <Companion id={companion} height={110} mode={result && !support ? 'happy' : 'idle'} talk={false} />
+        <Companion id={companion} height={110} mode={result && !support ? 'happy' : 'idle'} talk={false} wear={getState().wearing} />
       </div>
       <p class="checkin__speech" aria-live="polite">
         {speech}

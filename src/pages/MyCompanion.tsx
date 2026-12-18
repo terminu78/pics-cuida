@@ -7,6 +7,10 @@ import { Landscape } from '../components/Landscape';
 import { Icon } from '../components/Icon';
 import { Companion } from '../features/pet/Companion';
 import { CompanionPicker } from './CompanionPicker';
+import { NewStar } from '../components/NewStar';
+import { markSeen } from '../hooks/useStore';
+import { ACCESSORIES, COINS, accessoryUrl } from '../data/accessories';
+import { buyAccessory, toggleWear } from '../services/progress';
 
 const MODES: { id: PetMode; label: string }[] = [
   { id: 'idle', label: 'Parado' },
@@ -48,7 +52,7 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
     <div>
       <Landscape date={now} scene={s.scene} class="pet-stage">
         <div class="pet-stage__pet">
-          <Companion id={s.companion!} height={150} mode={mode} />
+          <Companion id={s.companion!} height={150} mode={mode} wear={s.wearing} />
         </div>
       </Landscape>
       <div class="page">
@@ -73,19 +77,43 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
           <p class="small muted mt">Toque no {info.name.toLowerCase()} para interagir.</p>
         </section>
 
-        <section class="section">
-          <h2 class="section-title">Acessórios</h2>
-          <div class="badges">
-            {['Lenço', 'Chapéu de palha', 'Cachecol', 'Mochila'].map((a) => (
-              <div key={a} class="badge">
-                <span class="badge__icon">
-                  <Icon name="lock" />
-                </span>
-                <span class="small">{a}</span>
-              </div>
-            ))}
+        <section class="section" onClick={() => markSeen('acessorios')}>
+          <h2 class="section-title">
+            Acessórios
+            <NewStar id="acessorios" inline label="Novidade: acessórios para o companheiro" />
+          </h2>
+          <p class="coins" aria-live="polite">
+            <Icon name="coin" size={22} /> <strong>{s.coins}</strong> {s.coins === 1 ? 'moeda' : 'moedas'}
+          </p>
+          <div class="shop">
+            {ACCESSORIES.map((a) => {
+              const has = s.owned.includes(a.id);
+              const on = s.wearing.includes(a.id);
+              const missing = a.price - s.coins;
+              return (
+                <div key={a.id} class={`card shop__item ${on ? 'is-on' : ''}`}>
+                  <img src={accessoryUrl(a.id)} alt="" width={96} height={Math.round((96 * a.size[1]) / a.size[0])} loading="lazy" decoding="async" />
+                  <strong>{a.name}</strong>
+                  {has ? (
+                    <button type="button" class={`btn btn--sm ${on ? 'btn--ghost' : ''}`} aria-pressed={on} onClick={() => toggleWear(a.id)}>
+                      {on ? 'Tirar' : 'Usar'}
+                    </button>
+                  ) : missing > 0 ? (
+                    <span class="small muted">
+                      <Icon name="coin" size={16} /> {a.price} · faltam {missing}
+                    </span>
+                  ) : (
+                    <button type="button" class="btn btn--sm" onClick={() => buyAccessory(a.id)}>
+                      Comprar por {a.price}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <p class="small muted mt">Em breve: desbloqueie acessórios com as moedas da jornada.</p>
+          <p class="small muted mt">
+            Ganhe moedas cuidando de você: tarefa do dia +{COINS.task}, missão +{COINS.mission}, regar a planta +{COINS.water} e cada nível novo +{COINS.level}. Moedas nunca somem por ausência.
+          </p>
         </section>
 
         <section class="section">
