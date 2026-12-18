@@ -17,16 +17,30 @@ export interface Accessory {
   /** Tamanho natural do arquivo (px) e o ponto do desenho que vai na âncora (frações). */
   size: [number, number];
   origin: [number, number];
+  /** Desenho próprio para vestir (o da loja vira só ícone). */
+  worn?: { file: string; size: [number, number]; origin: [number, number] };
 }
 
 export const ACCESSORIES: Accessory[] = [
   { id: 'flor', name: 'Flor no cabelo', slot: 'head', anchor: 'flower', price: 30, size: [320, 264], origin: [0.55, 0.45] },
-  { id: 'cachecol', name: 'Cachecol listrado', slot: 'neck', anchor: 'neck', price: 50, size: [320, 311], origin: [0.6, 0.22] },
+  {
+    id: 'cachecol',
+    name: 'Cachecol listrado',
+    slot: 'neck',
+    anchor: 'neck',
+    price: 50,
+    size: [320, 311],
+    origin: [0.6, 0.22],
+    // só a frente do cachecol, centrada no pescoço
+    worn: { file: 'cachecol-vestir', size: [320, 292], origin: [0.55, 0.3] },
+  },
   { id: 'chapeu', name: 'Chapéu de palha', slot: 'head', anchor: 'head', price: 80, size: [320, 169], origin: [0.5, 0.75] },
 ];
 export const ACCESSORY_IDS = ACCESSORIES.map((a) => a.id);
 export const getAccessory = (id: string) => ACCESSORIES.find((a) => a.id === id);
-export const accessoryUrl = (id: string) => `${import.meta.env.BASE_URL}accessories/${id}.webp`;
+export const accessoryUrl = (file: string) => `${import.meta.env.BASE_URL}accessories/${file}.webp`;
+/** Arquivo, tamanho e ponto de ancoragem usados quando o companheiro veste o item. */
+export const wornArt = (a: Accessory) => a.worn ?? { file: a.id, size: a.size, origin: a.origin };
 
 type Anchor = [number, number, number, number];
 const A = anchors as unknown as Record<string, Record<string, Partial<Record<AnchorKey, Anchor>>>>;

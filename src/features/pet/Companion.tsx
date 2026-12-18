@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CompanionId, PetMode, Pose } from '../../types';
 import { getCompanion, poseSize, poseUrl } from '../../data/companions';
-import { accessoryUrl, anchorFor, getAccessory } from '../../data/accessories';
+import { accessoryUrl, anchorFor, getAccessory, wornArt } from '../../data/accessories';
 import { usePageVisible } from '../../hooks/useEnvironment';
 import './companion.css';
 
@@ -136,12 +136,13 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
             const [pw, ph] = poseSize(id, pose);
             const [ax, ay, aw, rot] = anc;
             const w = aw * pw * k;
+            const art = wornArt(a);
             return (
               <img
                 key={wid}
-                src={accessoryUrl(wid)}
+                src={accessoryUrl(art.file)}
                 width={Math.round(w)}
-                height={Math.round((w * a.size[1]) / a.size[0])}
+                height={Math.round((w * art.size[1]) / art.size[0])}
                 alt=""
                 decoding="async"
                 draggable={false}
@@ -149,8 +150,8 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
                 style={{
                   left: `calc(50% + ${((ax - 0.5) * pw * k).toFixed(1)}px)`,
                   top: `${(height - ph * k + ay * ph * k).toFixed(1)}px`,
-                  transformOrigin: `${a.origin[0] * 100}% ${a.origin[1] * 100}%`,
-                  transform: `translate(${-a.origin[0] * 100}%, ${-a.origin[1] * 100}%) rotate(${rot}deg)`,
+                  transformOrigin: `${art.origin[0] * 100}% ${art.origin[1] * 100}%`,
+                  transform: `translate(${-art.origin[0] * 100}%, ${-art.origin[1] * 100}%) rotate(${rot}deg)`,
                 }}
               />
             );
