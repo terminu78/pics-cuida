@@ -4,7 +4,10 @@ import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
 import { HOUSE_IDS, cleanHome, cleanHomePos } from '../data/house';
 import { levelOf } from '../data/activities';
 import { COMPANION_IDS, isUnlocked } from '../data/companions';
+import { FOOD_TIPS } from '../data/vovo';
 import { DIARY_KEY } from './diary';
+
+const FOOD_TIP_IDS = FOOD_TIPS.map((t) => t.id);
 
 /**
  * Persistência local. Nada sai do aparelho.
@@ -35,6 +38,8 @@ export const defaultState = (): AppState => ({
   largeText: false,
   plantWater: 0,
   wateredDay: '',
+  vovoDay: '',
+  vovoSeen: [],
   scene: 'montanha',
   coins: 0,
   bestLevel: 1,
@@ -114,6 +119,8 @@ export function sanitize(raw: unknown): AppState {
     remindEvery: [20, 30, 45, 60, 90].includes(r.remindEvery as number) ? (r.remindEvery as number) : d.remindEvery,
     scene: SCENES.some((x) => x.id === r.scene) ? (r.scene as SceneId) : 'montanha',
     wateredDay: typeof r.wateredDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wateredDay) ? r.wateredDay : '',
+    vovoDay: typeof r.vovoDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.vovoDay) ? r.vovoDay : '',
+    vovoSeen: strList(r.vovoSeen, 100).filter((x) => FOOD_TIP_IDS.includes(x)),
   };
 }
 

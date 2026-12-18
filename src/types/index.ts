@@ -61,6 +61,10 @@ export interface AppState {
   plantWater: number;
   /** Último dia (AAAA-MM-DD) em que a plantinha foi regada. */
   wateredDay: string;
+  /** Último dia (AAAA-MM-DD) em que a Vó Dita passou e a pessoa agradeceu. */
+  vovoDay: string;
+  /** Dicas da Vó Dita já recebidas (para reler em Aprender). */
+  vovoSeen: string[];
   /** Cenário (região) escolhido para o Início. */
   scene: SceneId;
   /** Moedas para acessórios (só diminuem ao comprar). */

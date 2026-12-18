@@ -583,3 +583,32 @@ main h1:focus { outline: none; }
 .unlock-note--big p { margin: 0; }
 @keyframes unlock-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .unlock-note--big { animation: none; } }
+
+/* Vó Dita: passa no Início uma vez por dia com uma comidinha e uma dica */
+.home__vovo {
+  position: absolute; left: 78%; bottom: calc(var(--ground) * 0.38); translate: -50% 0; z-index: 1;
+  border: 0; background: none; padding: 0; cursor: pointer;
+  animation: vovo-in 0.9s ease-out both;
+}
+.home__vovo img { display: block; height: 112px; width: auto; filter: drop-shadow(0 3px 2px #0002); }
+.home__vovo-food {
+  position: absolute; left: -30px; top: 44px; font-size: 24px; line-height: 1;
+  background: #fffd; border-radius: 50%; padding: 5px; box-shadow: var(--shadow);
+  animation: vovo-bob 2.4s ease-in-out infinite;
+}
+.home__vovo.is-happy img { animation: vovo-hop 0.5s ease-out 2; }
+.home__vovo:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 12px; }
+@keyframes vovo-in { from { opacity: 0; transform: translateX(40px); } }
+@keyframes vovo-bob { 50% { transform: translateY(-4px); } }
+@keyframes vovo-hop { 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .home__vovo, .home__vovo-food, .home__vovo.is-happy img { animation: none; }
+}
+.vovo-card { border: 2px solid #B98AD8; }
+.vovo-card__head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.vovo-card__head img { flex: none; height: 88px; width: auto; }
+.vovo-card__head p { margin: 0; }
+.vovo-card__motto { margin-top: 10px; font-style: italic; color: #7A4FA0; font-weight: 600; }
+.vovo-intro { display: flex; gap: 12px; align-items: center; }
+.vovo-intro img { flex: none; height: 100px; width: auto; }
+:root[data-theme='dark'] .vovo-card__motto { color: #D3B5F0; }

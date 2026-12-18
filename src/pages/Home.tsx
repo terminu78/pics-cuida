@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Tab } from '../types';
 import type { ActivityId } from '../app';
-import { useStore } from '../hooks/useStore';
+import { setState, useStore } from '../hooks/useStore';
 import { getPeriod, greeting, useNow, usePageVisible } from '../hooks/useEnvironment';
 import { Landscape, hourOf, isDarkSky, skyAt } from '../components/Landscape';
 import { Logo } from '../components/Logo';
@@ -19,6 +19,9 @@ import { PLANT_STAGES, plantStage } from '../data/plant';
 import { markSeen } from '../hooks/useStore';
 import { waterPlant } from '../services/progress';
 import { todayKey } from '../services/storage';
+import { TOUR_DONE } from '../features/tour/Tour';
+import { PET_TREAT, VOVO, vovoTipFor, vovoUrl } from '../data/vovo';
+import { chime } from '../services/sound';
 
 /** Posição (%) da plantinha no cenário e faixa por onde o companheiro passeia. */
 const PLANT_X = 87;
@@ -54,6 +57,23 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
   const suggested = s.suggested ? getMission(s.suggested) : undefined;
   const [curioN, setCurioN] = useState(() => dayIndex());
   const curio = curiosityAt(curioN);
+
+  // Vó Dita: passa uma vez por dia (das 7h às 21h), traz uma comidinha e uma dica de alimentação
+  const today = todayKey();
+  const h24 = now.getHours();
+  const [thanks, setThanks] = useState(false);
+  const vovoHere = (thanks || s.vovoDay !== today) && (s.tour < 0 || s.tour >= TOUR_DONE) && h24 >= 7 && h24 < 21;
+  const [vovoTip] = useState(() => vovoTipFor(period, s.vovoSeen, dayIndex()));
+  const thankVovo = () => {
+    if (thanks) return;
+    setThanks(true);
+    chime();
+    // ela comemora um pouquinho e depois vai embora
+    setTimeout(() => {
+      setState((st) => ({ vovoDay: todayKey(), vovoSeen: st.vovoSeen.includes(vovoTip.id) ? st.vovoSeen : [...st.vovoSeen, vovoTip.id].slice(-100) }));
+      setThanks(false);
+    }, 2600);
+  };
 
   // o companheiro passeia devagar pelo chão (desligado com movimento reduzido, à noite ou durante uma brincadeira)
   const [pos, setPos] = useState({ x: 32, flip: false, walking: false, ms: 0 });
@@ -237,6 +257,17 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             onTap={() => act === 'rest' && (cancel(), setAct(null))}
           />
         </div>
+        {vovoHere && (
+          <button
+            type="button"
+            class={`home__vovo ${thanks ? 'is-happy' : ''}`}
+            onClick={() => document.getElementById('vovo')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })}
+            aria-label={`${VOVO.name} trouxe ${vovoTip.foodName}. Ver a dica`}
+          >
+            <span class="home__vovo-food" aria-hidden="true">{vovoTip.food}</span>
+            <img src={vovoUrl(thanks ? 'feliz' : 'parado')} alt="" height={112} width={Math.round((112 * VOVO.pose[thanks ? 'feliz' : 'parado'][0]) / 760)} decoding="async" draggable={false} />
+          </button>
+        )}
         <Plant water={s.plantWater} watering={watering} onTap={water} />
         <Ball x={ball.x} rot={ball.rot} ms={ball.ms} onTap={throwBall} />
         {!reduce && !darkSky && visible && <Butterfly onTap={butterfly} />}
@@ -252,6 +283,42 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             {done}/{DAILY_TASKS.length} hoje
           </span>
         </button>
+
+        {vovoHere && (
+          <section class="section" id="vovo" aria-labelledby="vovo-titulo">
+            <h2 class="section-title" id="vovo-titulo">{VOVO.name} passou por aqui</h2>
+            <article class="card vovo-card">
+              <div class="vovo-card__head">
+                <img src={vovoUrl(thanks ? 'feliz' : 'parado')} alt="" width={Math.round((88 * VOVO.pose[thanks ? 'feliz' : 'parado'][0]) / 760)} height={88} decoding="async" />
+                <p>
+                  {thanks ? (
+                    <strong>Bom apetite! Até amanhã. 💜</strong>
+                  ) : (
+                    <>
+                      Trouxe {vovoTip.foodName} {vovoTip.food} pra você e {PET_TREAT[s.companion!]} para {pet.name}.
+                    </>
+                  )}
+                </p>
+              </div>
+              {vovoTip.recipe && <p class="chip">Receita</p>}
+              <h3>{vovoTip.title}</h3>
+              <p class="muted small">{vovoTip.info}</p>
+              <p class="tip__action">
+                <Icon name="sparkle" size={18} /> {vovoTip.action}
+              </p>
+              <p class="vovo-card__motto">“{VOVO.motto}”</p>
+              <p class="tip__source">Fonte: {vovoTip.source}</p>
+              <div class="row-gap mt">
+                <button type="button" class="btn" onClick={thankVovo} disabled={thanks}>
+                  Valeu, vó!
+                </button>
+                <button type="button" class="btn btn--ghost" onClick={() => onGo('aprender')}>
+                  Todas as dicas
+                </button>
+              </div>
+            </article>
+          </section>
+        )}
 
         <section class="section">
           <h2 class="section-title">{pet.name}</h2>
