@@ -318,6 +318,31 @@ function Room({ look, pos, night, period, arranging, selected, onGrab, svgRef, f
 }
 
 /* ---------- tela de Minha casa ---------- */
+/** Espaço que cada móvel ocupa no chão (raio, em unidades da sala). */
+const BLOCK: Record<string, number> = { cama: 46, sofa: 58, estante: 40, planta: 22, mesa: 34, luz: 16 };
+/**
+ * Lugar livre no chão para a visita: longe dos móveis e do seu companheiro, mas perto dele,
+ * e de preferência na parte da sala que aparece primeiro no celular.
+ */
+function freeSpot(pet: Pos, look: Record<string, string>, pos: Record<string, Pos>): Pos {
+  const blocks: [number, number, number][] = [[pet[0], pet[1], 40]];
+  for (const k of Object.keys(BLOCK)) {
+    if (isEmpty(k, look[k]) || (k === 'luz' && look.luz === 'pendente')) continue;
+    const [x, y] = spotOf(k, look, pos);
+    blocks.push([x, y, BLOCK[k]]);
+  }
+  let best: Pos = [pet[0] + 80, pet[1]];
+  let bestScore = -Infinity;
+  for (let y = 246; y <= 292; y += 8) {
+    for (let x = 120; x <= 330; x += 10) {
+      const clear = Math.min(...blocks.map(([bx, by, r]) => Math.hypot(x - bx, (y - by) * 2) - r));
+      const score = Math.min(clear, 30) * 4 - Math.hypot(x - pet[0], y - pet[1]) * 0.5;
+      if (score > bestScore) (bestScore = score), (best = [x, y]);
+    }
+  }
+  return best;
+}
+
 /** Posição de um companheiro na sala: sempre no chão, nunca na parede. */
 const pct = (x: number, y: number) => {
   const [fx, fy] = onFloor(x, y, 30);
@@ -479,21 +504,27 @@ export function House({ onClose }: { onClose: () => void }) {
   const u = w / ROOM_VIEW.w;
   const step = () => (view.current?.clientWidth ?? 300) * 0.6;
 
-  // visitas: um amigo diferente por dia (dá para chamar outro); à noite cada um volta para casa
-  const friends = COMPANION_IDS.filter((c) => c !== s.companion);
-  const [visit, setVisit] = useState(dayIndex(now) % friends.length);
-  const guest = friends[visit % friends.length];
-  const guestInfo = getCompanion(guest);
+  // visitas: de dia, um amigo diferente por dia (dá para chamar outro);
+  // à noite os bichinhos voltam para casa e quem aparece é quem só sai de noite (a Noa)
+  const friends = COMPANION_IDS.filter((c) => c !== s.companion && !!getCompanion(c).nightOnly === night);
+  const [visit, setVisit] = useState(dayIndex(now));
+  const guest: CompanionId | null = friends.length ? friends[visit % friends.length] : null;
+  const guestInfo = guest ? getCompanion(guest) : null;
   const [hello, setHello] = useState(1);
   // a fala da visita aparece embaixo da sala (o balão ficaria cortado na borda)
-  const greet = `${guestInfo.name}: "${hello === 1 ? 'Oi! Vim te visitar.' : guestInfo.lines[hello % guestInfo.lines.length]}"`;
+  const hi = guestInfo?.nightOnly ? 'Oi. Passei aqui rapidinho.' : 'Oi! Vim te visitar.';
+  const greet = guestInfo ? `${guestInfo.name}: "${hello === 1 ? hi : guestInfo.lines[hello % guestInfo.lines.length]}"` : '';
 
   const slot = HOUSE.find((x) => x.id === tab)!;
   const rug = spotOf('tapete', look, pos);
   const bed = spotOf('cama', look, pos);
   // acordado fica no tapete (com a visita ao lado); à noite dorme na cama
-  const petAt = night ? pct(bed[0], bed[1] - 8) : pct(rug[0] - 34, rug[1] + 4);
-  const guestAt = pct(rug[0] + 46, rug[1] + 6);
+  const petPt: Pos = night ? [bed[0], bed[1] - 8] : [rug[0] - 34, rug[1] + 4];
+  const petAt = pct(petPt[0], petPt[1]);
+  const guestAt = (() => {
+    const [x, y] = freeSpot(petPt, look, pos);
+    return pct(x, y);
+  })();
 
   return (
     <div class="checkin house">
@@ -520,7 +551,7 @@ export function House({ onClose }: { onClose: () => void }) {
           <div class={`house__pet ${panel === 'arrumar' && !petSay ? 'is-ghost' : ''}`} style={petAt}>
             <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} say={petSay} />
           </div>
-          {!night && (
+          {guest && (
             <div key={guest} class={`house__pet house__guest ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={guestAt}>
               <Companion id={guest} height={Math.round(74 * u)} talk={false} onTap={() => setHello((n) => n + 1)} />
             </div>
@@ -541,8 +572,8 @@ export function House({ onClose }: { onClose: () => void }) {
       </div>
 
       <p class="small muted center" aria-live="polite">
-        {night ? `${guestInfo.name} já voltou para casa. Amanhã tem mais visita!` : greet}{' '}
-        {!night && friends.length > 1 && (
+        {guestInfo ? greet : night ? 'Os amigos já voltaram para casa. Amanhã tem mais visita!' : 'Hoje ninguém veio visitar. Amanhã tem mais!'}{' '}
+        {friends.length > 1 && (
           <button type="button" class="link-btn" onClick={() => (setVisit((v) => v + 1), setHello(1))}>
             Chamar outro amigo
           </button>

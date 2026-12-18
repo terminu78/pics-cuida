@@ -3,7 +3,7 @@ import { SCENES } from '../data/scenes';
 import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
 import { HOUSE_IDS, cleanHome, cleanHomePos } from '../data/house';
 import { levelOf } from '../data/activities';
-import { COMPANION_IDS } from '../data/companions';
+import { COMPANION_IDS, isUnlocked } from '../data/companions';
 import { DIARY_KEY } from './diary';
 
 /**
@@ -71,7 +71,11 @@ export function sanitize(raw: unknown): AppState {
   const newCfg = isInt(r.cfgV, 2, 100);
   return {
     v: 1,
-    companion: COMPANION_IDS.includes(r.companion as CompanionId) ? (r.companion as CompanionId) : null,
+    // quem ainda está bloqueado (ex.: a Noa antes das 10 missões) não pode ser o companheiro
+    companion:
+      COMPANION_IDS.includes(r.companion as CompanionId) && isUnlocked(r.companion as CompanionId, isInt(r.missionsTotal, 0, 10_000_000) ? r.missionsTotal : 0)
+        ? (r.companion as CompanionId)
+        : null,
     name: typeof r.name === 'string' ? r.name.slice(0, 30) : d.name,
     theme: (['auto', 'light', 'dark'] as ThemePref[]).includes(r.theme as ThemePref) ? (r.theme as ThemePref) : d.theme,
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : d.reduceMotion,

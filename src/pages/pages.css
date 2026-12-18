@@ -66,6 +66,9 @@
   transition: border-color 0.2s, transform 0.2s var(--ease);
 }
 .picker__item img { width: 84px; height: 84px; object-fit: contain; }
+.picker__item.is-locked { opacity: 0.75; cursor: not-allowed; }
+.picker__item.is-locked img { filter: grayscale(1) brightness(0.9); }
+.picker__lock { font-size: 0.72rem; font-weight: 600; color: var(--text-2); }
 .picker__item.is-selected { border-color: var(--primary); transform: translateY(-2px); }
 .picker__about { display: grid; gap: 8px; justify-items: start; }
 
@@ -435,7 +438,7 @@
 }
 
 @media (min-width: 600px) {
-  .picker__grid { grid-template-columns: repeat(5, 1fr); }
+  .picker__grid { grid-template-columns: repeat(6, 1fr); }
   .badges { grid-template-columns: repeat(6, 1fr); }
 }
 
@@ -575,3 +578,4 @@ main h1:focus { outline: none; }
 .house-tile__pet { width: 48px; height: 48px; border-radius: 50%; background: #EAE5D9; display: grid; place-items: center; overflow: hidden; }
 .house-tile__pet img { width: 44px; height: 44px; object-fit: contain; }
 .house-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; position: relative; }
+.unlock-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: #2E3550; color: #F7F7F3; font-weight: 600; }

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CompanionId, FloorId, PetMode } from '../types';
 import { setState, useStore } from '../hooks/useStore';
 import { useNow } from '../hooks/useEnvironment';
-import { getCompanion } from '../data/companions';
+import { getCompanion, isUnlocked } from '../data/companions';
 import { Landscape } from '../components/Landscape';
 import { Icon } from '../components/Icon';
 import { Companion } from '../features/pet/Companion';
@@ -26,6 +26,7 @@ const PET_HOME: Record<CompanionId, string> = {
   andorinha: 'Uma casinha de passarinho nos galhos de uma árvore.',
   preguica: 'Uma rede no galho de uma árvore, com o rio ao fundo.',
   gato: 'A janela de um prédio, com manta e plantinha.',
+  noa: 'A casa dela ainda está sendo construída. Enquanto isso, visite os vizinhos.',
 };
 
 const MODES: { id: PetMode; label: string }[] = [
@@ -37,6 +38,7 @@ const MODES: { id: PetMode; label: string }[] = [
 
 export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; onPetHome: () => void; onGame: (g: GameId) => void }) {
   const s = useStore();
+  const noaOpen = isUnlocked('noa', s.missionsTotal);
   const now = useNow();
   const [mode, setMode] = useState<PetMode>('idle');
   const [swap, setSwap] = useState(false);
@@ -115,10 +117,16 @@ export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; on
         <section class="section card">
           <div class="row-between">
             <h2>{info.name}</h2>
-            <button type="button" class="btn btn--ghost btn--sm" onClick={() => (setPick(s.companion!), setSwap(true))}>
+            <button type="button" class="btn btn--ghost btn--sm has-star" onClick={() => (setPick(s.companion!), setSwap(true), noaOpen && markSeen('noa'))}>
               <Icon name="swap" size={18} /> Trocar
+              {noaOpen && s.companion !== 'noa' && <NewStar id="noa" label="Novidade: a Noa pode ser sua companheira" />}
             </button>
           </div>
+          {noaOpen && s.companion !== 'noa' && !s.seen.includes('noa') && (
+            <p class="unlock-note mt" role="status">
+              🌙 Você completou {getCompanion('noa').unlockAt} missões! A Noa agora pode ser sua companheira. Toque em Trocar.
+            </p>
+          )}
           <p class="chip mt">{info.traits}</p>
           <p class="muted mt">{info.about}</p>
           <p class="small muted mt">Toque no {info.name.toLowerCase()} para interagir.</p>

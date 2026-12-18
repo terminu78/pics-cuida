@@ -1,4 +1,4 @@
-export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha';
+export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha' | 'noa';
 export type Pose = 'parado' | 'piscar' | 'feliz' | 'dormindo';
 export type PetMode = 'idle' | 'happy' | 'play' | 'sleep' | 'rest';
 export type Ambience = 'off' | 'vento' | 'chuva' | 'passaros';

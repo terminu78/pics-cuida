@@ -98,6 +98,10 @@ export function voice(id: CompanionId) {
     case 'andorinha':
       [0, 0.12, 0.24].forEach((t, i) => tone(2300 + i * 200, t, 0.09, 0.06, 'sine', 3100));
       break;
+    case 'noa':
+      // um "hm." baixinho, de quem fala pouco
+      tone(196, 0, 0.32, 0.1, 'triangle', 175);
+      break;
   }
 }
 

@@ -9,6 +9,10 @@ export interface Companion {
   /** Falas curtas ao toque: acolhedoras, sem cobrança. */
   lines: string[];
   sleepLines: string[];
+  /** Só vira companheiro depois de tantas missões feitas (no total). */
+  unlockAt?: number;
+  /** Só sai de casa à noite (visita a Minha casa só de noite). */
+  nightOnly?: boolean;
 }
 
 export const COMPANIONS: Companion[] = [
@@ -52,10 +56,22 @@ export const COMPANIONS: Companion[] = [
     lines: ['Olha lá longe, que vista!', 'Vamos sentir o vento?', 'Leve como uma pena.', 'Tem um caminho novo por ali.'],
     sleepLines: ['Zzz... asas descansando.', 'Ninho quentinho.'],
   },
+  {
+    id: 'noa',
+    name: 'Noa',
+    traits: 'Noturna, sincera e de poucas palavras',
+    about: 'A vizinha que só sai de noite. Parece séria, mas tem um coração enorme e adora olhar as estrelas.',
+    lines: ['Oi. Tudo certo por aí?', 'A noite é mais calma, né?', 'Não falo muito, mas tô aqui.', 'Olha as estrelas. Bonito, vai.'],
+    sleepLines: ['Zzz... cinco minutinhos.', 'Shh. Dormindo.'],
+    unlockAt: 10,
+    nightOnly: true,
+  },
 ];
 
 export const COMPANION_IDS = COMPANIONS.map((c) => c.id);
 export const getCompanion = (id: CompanionId) => COMPANIONS.find((c) => c.id === id)!;
+/** Pode ser escolhido como companheiro? (alguns desbloqueiam com missões) */
+export const isUnlocked = (id: CompanionId, missionsTotal: number) => missionsTotal >= (getCompanion(id).unlockAt ?? 0);
 
 /** Tamanho de cada pose no desenho original (px), para manter a mesma escala entre poses. */
 const POSE_DIMS = dims as Record<CompanionId, Record<'parado' | 'feliz' | 'dormindo', [number, number]>>;

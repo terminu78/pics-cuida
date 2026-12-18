@@ -46,7 +46,7 @@ interface Home {
   mission: string;
 }
 
-const HOMES: Record<CompanionId, Home> = {
+const HOMES: Partial<Record<CompanionId, Home>> = {
   cachorro: {
     title: 'O parque',
     about: 'O Cachorro mora num parque ao ar livre: casinha de madeira, caminho para passear, bancos e um bebedouro.',
@@ -131,6 +131,8 @@ const HOMES: Record<CompanionId, Home> = {
   },
 };
 
+/** Só quem já tem casa desenhada aparece na lista. */
+const HOME_IDS = COMPANION_IDS.filter((c) => HOMES[c]);
 const url = (id: CompanionId, w: number) => `${import.meta.env.BASE_URL}pethome/${id}-${w}.webp`;
 
 export function PetHome({ onClose, onMission }: { onClose: () => void; onMission: (id: string) => void }) {
@@ -141,9 +143,9 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
   const dusk = !night && h24 >= 17;
   const mine = s.companion as CompanionId;
   // visitar: a casa de qualquer companheiro, levando o seu junto
-  const [hostId, setHostId] = useState<CompanionId>(mine);
+  const [hostId, setHostId] = useState<CompanionId>(HOMES[mine] ? mine : HOME_IDS[0]);
   const host = getCompanion(hostId);
-  const home = HOMES[hostId];
+  const home = HOMES[hostId]!;
   const visiting = hostId !== mine;
   const me = getCompanion(mine);
 
@@ -247,9 +249,9 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
 
         <h3 class="section-title mt">Visitar com {me.name.toLowerCase()}</h3>
         <div class="chips-scroll" role="radiogroup" aria-label="Casa para visitar">
-          {[mine, ...COMPANION_IDS.filter((c) => c !== mine)].map((c) => (
+          {[...HOME_IDS.filter((c) => c === mine), ...HOME_IDS.filter((c) => c !== mine)].map((c) => (
             <button key={c} type="button" role="radio" aria-checked={hostId === c} class={`filter ${hostId === c ? 'is-on' : ''}`} onClick={() => setHostId(c)}>
-              {c === mine ? 'Casa de ' + getCompanion(c).name.toLowerCase() : HOMES[c].title}
+              {c === mine ? 'Casa de ' + getCompanion(c).name.toLowerCase() : HOMES[c]!.title}
             </button>
           ))}
         </div>

@@ -50,8 +50,8 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
     - Quando algo cai pela janela: animação `house__fall`, som `fallOut()` e o companheiro comenta.
     - Fundo (manhã): `public/house/sala.webp`, arte da autora (1344×756) inteira, no viewBox "-86.5 0 533.3 300" (o trecho 0–360 é o recorte antigo, então posições salvas continuam valendo); no celular a sala desliza para os lados. Regras de lugar em `placeAt` (chão, parede, teto) e `inWindow` (cai pela janela e sai da casa). Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
     - "Arrumar móveis": toque no móvel e depois no lugar (ou arraste); as posições ficam em `homePos`, sempre presas à área.
-    - Visita diária de um companheiro.
-    - Visitas de **pessoas** ainda estão como "Em breve".
+    - Visita diária de um companheiro, num lugar livre do chão (`freeSpot`, longe dos móveis e perto do seu companheiro, na parte que aparece primeiro).
+    - Companheiros com `nightOnly` (a vizinha **Noa**) só visitam à noite; os outros, só de dia.
   - `pethome/`: **Casa de cada companheiro**, fixa e não personalizável.
     - Arte em `public/pethome/{id}-{896,1344}.webp`, original 1344×756, mostrada recortada em 4:3 a partir de `ox`.
     - Coordenadas em pixels da arte.
@@ -86,7 +86,8 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 4. Push na `main` e acompanhar o deploy com `gh api repos/terminu78/pics-cuida/actions/runs?per_page=1` até `completed success`.
 
 ## Ideias e pendências
-- Visitas de **pessoas** na Minha casa: a autora escolheu **personagens fixos** (vizinhos e amigos) que aparecem em dias diferentes, como os companheiros. Falta a arte.
+- **Noa** (vizinha, `public/companions/noa/`: parado, piscar, feliz, dormindo): visita só à noite e vira companheira com `unlockAt: 10` missões (`isUnlocked`; `sanitize` recusa companheiro bloqueado). Falta a arte da casa dela: quando chegar, criar `public/pethome/noa-{896,1344}.webp` e a entrada em `HOMES` (PetHome). Âncoras de acessórios da Noa são aproximadas.
+- Outros vizinhos e amigos (personagens fixos) podem seguir o mesmo modelo da Noa.
 - Substituir os móveis vetoriais (cama, tapetes, quadros, luminárias, plantas) por desenhos da autora quando ela enviar.
 - Outras sugestões já oferecidas:
   - revisão de acessibilidade;
