@@ -145,7 +145,7 @@ export function App() {
       )}
       {activity === 'toca' && (
         <Overlay label="Casa do companheiro" onClose={closeActivity}>
-          <PetHome onClose={closeActivity} />
+          <PetHome onClose={closeActivity} onMission={startMission} />
         </Overlay>
       )}
       {activity === 'diario' && (

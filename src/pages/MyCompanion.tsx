@@ -21,11 +21,11 @@ const FLOORS: { id: FloorId; label: string }[] = [
 ];
 
 const PET_HOME: Record<CompanionId, string> = {
-  cachorro: 'Um parque ao ar livre, com gramado e banco.',
+  cachorro: 'Um parque com casinha de madeira, bancos e bebedouro.',
   tatu: 'Uma toca no chão da floresta de árvores altas.',
-  andorinha: 'Os galhos de uma árvore grande.',
-  preguica: 'Um galho de árvore, com o rio ao fundo.',
-  gato: 'A janela de um prédio na cidade.',
+  andorinha: 'Uma casinha de passarinho nos galhos de uma árvore.',
+  preguica: 'Uma rede no galho de uma árvore, com o rio ao fundo.',
+  gato: 'A janela de um prédio, com manta e plantinha.',
 };
 
 const MODES: { id: PetMode; label: string }[] = [

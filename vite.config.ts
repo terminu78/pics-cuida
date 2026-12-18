@@ -50,7 +50,7 @@ export default defineConfig({
         // personagens: guardados quando aparecem pela primeira vez (economiza dados na instalação)
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.includes('/companions/') || url.pathname.includes('/accessories/') || url.pathname.includes('/house/'),
+            urlPattern: ({ url }) => url.pathname.includes('/companions/') || url.pathname.includes('/accessories/') || url.pathname.includes('/house/') || url.pathname.includes('/pethome/'),
             handler: 'CacheFirst',
             options: { cacheName: 'companions', expiration: { maxEntries: 60 } },
           },

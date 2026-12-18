@@ -205,3 +205,47 @@ if (typeof window !== 'undefined') {
   };
   window.addEventListener('pointerdown', unlock, { passive: true });
 }
+
+/** Ruído curto filtrado (folhas, água). */
+function burst(type: BiquadFilterType, freq: number, dur: number, vol: number) {
+  const c = audio();
+  if (!c || !master) return;
+  const t = c.currentTime;
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(c);
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(master);
+  src.start(t, Math.random() * 3);
+  src.stop(t + dur + 0.05);
+}
+
+export type Poke = 'bola' | 'folhas' | 'agua' | 'piu' | 'flor';
+/** Detalhes das casas dos companheiros: sons curtinhos e baixos ao tocar. */
+export function poke(kind: Poke) {
+  if (!on()) return;
+  switch (kind) {
+    case 'bola':
+      [0, 0.28, 0.48].forEach((t, i) => tone(180 - i * 20, t, 0.12, 0.14 - i * 0.03, 'sine', 90));
+      break;
+    case 'folhas':
+      burst('highpass', 2500, 0.45, 0.16);
+      break;
+    case 'agua':
+      burst('bandpass', 900, 0.6, 0.2);
+      tone(700, 0.05, 0.18, 0.05, 'sine', 1300);
+      tone(820, 0.22, 0.16, 0.04, 'sine', 1500);
+      break;
+    case 'piu':
+      [0, 0.16].forEach((t) => tone(2600, t, 0.12, 0.06, 'sine', 3400));
+      break;
+    case 'flor':
+      [1318.5, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.5, 0.04, 'triangle'));
+      break;
+  }
+}
