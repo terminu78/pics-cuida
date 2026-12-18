@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CompanionId } from '../../types';
 import { useStore } from '../../hooks/useStore';
 import { getPeriod, useNow } from '../../hooks/useEnvironment';
-import { COMPANION_IDS, getCompanion } from '../../data/companions';
+import { callName, COMPANION_IDS, getCompanion } from '../../data/companions';
 import { getMission } from '../../data/missions';
 import { poke, type Poke } from '../../services/sound';
 import { Icon } from '../../components/Icon';
@@ -42,6 +42,8 @@ interface Home {
   guestH: number;
   /** Luzes que acendem à noite. */
   lights?: Pt[];
+  /** A arte já é de noite: sem tinta de fim de tarde ou de noite por cima. */
+  nightArt?: boolean;
   details: Detail[];
   mission: string;
 }
@@ -129,6 +131,24 @@ const HOMES: Partial<Record<CompanionId, Home>> = {
     ],
     mission: 'light-20-20-20',
   },
+  noa: {
+    title: 'O apartamento azul',
+    about: 'A Noa mora num apartamento azul com uma janela enorme para a cidade. Dorme de dia e acorda quando as luzes da cidade acendem.',
+    ox: 60,
+    at: [560, 724],
+    h: 330,
+    sleepAt: [212, 606],
+    sleepH: 300,
+    guest: [840, 730],
+    guestH: 190,
+    nightArt: true,
+    details: [
+      { id: 'abajur', label: 'Acender o abajur', at: [1021, 300], sound: 'flor', fx: '💡' },
+      { id: 'cidade', label: 'Olhar as luzes da cidade', at: [470, 380], sound: 'piu', fx: '✨' },
+      { id: 'lua', label: 'Olhar a lua', at: [786, 141], sound: 'flor', fx: '🌙' },
+    ],
+    mission: 'stress-three-good',
+  },
 };
 
 /** Só quem já tem casa desenhada aparece na lista. */
@@ -172,7 +192,9 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
   };
   useEffect(() => (setFx({}), setSaid('')), [hostId]);
 
-  const sleeping = night;
+  // a Noa é coruja: dorme de dia e fica acordada à noite
+  const owl = !!host.nightOnly;
+  const sleeping = owl ? !night : night;
   const hostAt = sleeping && home.sleepAt ? home.sleepAt : home.at;
   const hostH = sleeping && home.sleepH ? home.sleepH : home.h;
   const mission = getMission(home.mission);
@@ -199,8 +221,8 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
           decoding="async"
           style={{ objectPosition: objPos }}
         />
-        {dusk && <div class="pethome__tint pethome__tint--dusk" />}
-        {night && <div class="pethome__tint pethome__tint--night" />}
+        {dusk && !home.nightArt && <div class="pethome__tint pethome__tint--dusk" />}
+        {night && !home.nightArt && <div class="pethome__tint pethome__tint--night" />}
         {night && home.lights?.map((l, i) => <span key={i} class="pethome__glow" style={placeC(l)} />)}
 
         {home.details.map((d) => (
@@ -216,7 +238,7 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
         <div class="house__pet pethome__pet" style={place(hostAt)}>
           <Companion id={hostId} height={px(hostH)} mode={sleeping ? 'sleep' : 'idle'} wear={visiting ? undefined : s.wearing} />
         </div>
-        {visiting && !night && (
+        {visiting && !sleeping && (
           <div class="house__pet pethome__pet" style={place(home.guest)}>
             <Companion id={mine} height={px(home.guestH)} flip={home.guest[0] < home.at[0]} wear={s.wearing} />
           </div>
@@ -226,8 +248,8 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
       <p class="small muted center" aria-live="polite">
         {said
           ? `${said}…`
-          : night
-            ? `${host.name} está dormindo. ${visiting ? `${me.name} voltou para casa; ` : ''}Volte de dia para brincar!`
+          : sleeping
+            ? `${host.name} está dormindo. ${visiting ? `${me.name} voltou para casa; ` : ''}${owl ? 'Ela só acorda à noite. Volte mais tarde!' : 'Volte de dia para brincar!'}`
             : visiting
               ? `${me.name} veio com você visitar ${host.name}.`
               : 'Toque nos detalhes da cena e no companheiro.'}
@@ -247,11 +269,11 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
           </button>
         )}
 
-        <h3 class="section-title mt">Visitar com {me.name.toLowerCase()}</h3>
+        <h3 class="section-title mt">Visitar com {callName(me)}</h3>
         <div class="chips-scroll" role="radiogroup" aria-label="Casa para visitar">
           {[...HOME_IDS.filter((c) => c === mine), ...HOME_IDS.filter((c) => c !== mine)].map((c) => (
             <button key={c} type="button" role="radio" aria-checked={hostId === c} class={`filter ${hostId === c ? 'is-on' : ''}`} onClick={() => setHostId(c)}>
-              {c === mine ? 'Casa de ' + getCompanion(c).name.toLowerCase() : HOMES[c]!.title}
+              {c === mine ? 'Casa de ' + callName(getCompanion(c)) : HOMES[c]!.title}
             </button>
           ))}
         </div>

@@ -13,6 +13,10 @@ export interface Companion {
   unlockAt?: number;
   /** Só sai de casa à noite (visita a Minha casa só de noite). */
   nightOnly?: boolean;
+  /** Tem estilo próprio: não usa acessórios. */
+  noWear?: boolean;
+  /** Nome próprio de menina ("a Noa"), não nome de bicho ("o gato"). */
+  person?: boolean;
 }
 
 export const COMPANIONS: Companion[] = [
@@ -65,6 +69,8 @@ export const COMPANIONS: Companion[] = [
     sleepLines: ['Zzz... cinco minutinhos.', 'Shh. Dormindo.'],
     unlockAt: 10,
     nightOnly: true,
+    noWear: true,
+    person: true,
   },
 ];
 
@@ -79,3 +85,6 @@ export const poseSize = (id: CompanionId, pose: Pose): [number, number] =>
   POSE_DIMS[id][pose === 'piscar' ? 'parado' : pose];
 
 export const poseUrl = (id: CompanionId, pose: Pose) => `${import.meta.env.BASE_URL}companions/${id}/${pose}.webp`;
+
+/** Como chamar no meio da frase: "gato", mas "Noa". */
+export const callName = (c: Companion) => (c.person ? c.name : c.name.toLowerCase());

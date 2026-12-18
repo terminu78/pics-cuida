@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CompanionId, FloorId, PetMode } from '../types';
 import { setState, useStore } from '../hooks/useStore';
 import { useNow } from '../hooks/useEnvironment';
-import { getCompanion, isUnlocked } from '../data/companions';
+import { callName, getCompanion, isUnlocked } from '../data/companions';
 import { Landscape } from '../components/Landscape';
 import { Icon } from '../components/Icon';
 import { Companion } from '../features/pet/Companion';
@@ -26,7 +26,7 @@ const PET_HOME: Record<CompanionId, string> = {
   andorinha: 'Uma casinha de passarinho nos galhos de uma árvore.',
   preguica: 'Uma rede no galho de uma árvore, com o rio ao fundo.',
   gato: 'A janela de um prédio, com manta e plantinha.',
-  noa: 'A casa dela ainda está sendo construída. Enquanto isso, visite os vizinhos.',
+  noa: 'Um apartamento azul com vista para a cidade à noite.',
 };
 
 const MODES: { id: PetMode; label: string }[] = [
@@ -129,7 +129,7 @@ export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; on
           )}
           <p class="chip mt">{info.traits}</p>
           <p class="muted mt">{info.about}</p>
-          <p class="small muted mt">Toque no {info.name.toLowerCase()} para interagir.</p>
+          <p class="small muted mt">Toque {info.person ? 'na' : 'no'} {callName(info)} para interagir.</p>
         </section>
 
         <section class="section" onClick={() => markSeen('acessorios')}>
@@ -137,6 +137,12 @@ export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; on
             Acessórios
             <NewStar id="acessorios" inline label="Novidade: acessórios para o companheiro" />
           </h2>
+          {info.noWear ? (
+            <p class="muted">
+              {info.name} tem o estilo dela e não usa acessórios. Os seus ficam guardados para quando trocar de companheiro.
+            </p>
+          ) : (
+          <>
           <p class="coins" aria-live="polite">
             <Icon name="coin" size={22} /> <strong>{s.coins}</strong> {s.coins === 1 ? 'moeda' : 'moedas'}
           </p>
@@ -166,6 +172,8 @@ export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; on
               );
             })}
           </div>
+          </>
+          )}
           <p class="small muted mt">
             Ganhe moedas cuidando de você: tarefa do dia +{COINS.task}, missão +{COINS.mission}, regar a planta +{COINS.water} e cada nível novo +{COINS.level}. Moedas nunca somem por ausência.
           </p>

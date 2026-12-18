@@ -86,7 +86,7 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 4. Push na `main` e acompanhar o deploy com `gh api repos/terminu78/pics-cuida/actions/runs?per_page=1` até `completed success`.
 
 ## Ideias e pendências
-- **Noa** (vizinha, `public/companions/noa/`: parado, piscar, feliz, dormindo): visita só à noite e vira companheira com `unlockAt: 10` missões (`isUnlocked`; `sanitize` recusa companheiro bloqueado). Falta a arte da casa dela: quando chegar, criar `public/pethome/noa-{896,1344}.webp` e a entrada em `HOMES` (PetHome). Âncoras de acessórios da Noa são aproximadas.
+- **Noa** (vizinha, `public/companions/noa/`: parado, piscar, feliz, dormindo): visita só à noite e vira companheira com `unlockAt: 10` missões (`isUnlocked`; `sanitize` recusa companheiro bloqueado). Não visita enquanto é a companheira. `noWear`: não usa acessórios (sem âncoras; loja escondida). `person`: nome próprio (`callName` → "Noa", não "noa"). Casa: "O apartamento azul" (`public/pethome/noa-*.webp`, `nightArt` sem tinta por cima); é coruja: dorme no sofá de dia e fica acordada à noite.
 - Outros vizinhos e amigos (personagens fixos) podem seguir o mesmo modelo da Noa.
 - Substituir os móveis vetoriais (cama, tapetes, quadros, luminárias, plantas) por desenhos da autora quando ela enviar.
 - Outras sugestões já oferecidas:
