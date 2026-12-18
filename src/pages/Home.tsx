@@ -13,6 +13,7 @@ import { DAILY_TASKS, XP_PER_LEVEL, levelOf } from '../data/activities';
 import { getMission } from '../data/missions';
 import { getCompanion, poseUrl } from '../data/companions';
 import { NewStar } from '../components/NewStar';
+import { curiosityAt, dayIndex } from '../data/curiosities';
 import { Ball, Butterfly, Plant } from '../features/scene/Scene';
 import { PLANT_STAGES, plantStage } from '../data/plant';
 import { markSeen } from '../hooks/useStore';
@@ -49,6 +50,8 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
   const done = s.doneToday.length;
   const pet = getCompanion(s.companion!);
   const suggested = s.suggested ? getMission(s.suggested) : undefined;
+  const [curioN, setCurioN] = useState(() => dayIndex());
+  const curio = curiosityAt(curioN);
 
   // o companheiro passeia devagar pelo chão (desligado com movimento reduzido, à noite ou durante uma brincadeira)
   const [pos, setPos] = useState({ x: 32, flip: false, walking: false, ms: 0 });
@@ -202,7 +205,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
 
   return (
     <div class="home">
-      <Landscape date={now} scene={s.scene} class="home__land">
+      <Landscape date={now} scene={s.scene} floor={s.floor} class="home__land">
         <header class={`home__top ${darkSky ? 'on-dark' : ''}`}>
           <Logo size={30} />
           <button type="button" class="icon-btn has-star" onClick={onOpenSettings} aria-label="Configurações">
@@ -297,6 +300,26 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
               Descansar na grama
             </button>
           </div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">
+            {pet.name} conta
+            <NewStar id="curiosidades" inline label="Novidade: curiosidades do companheiro" />
+          </h2>
+          <article class="card curio">
+            <img src={poseUrl(s.companion!, 'feliz')} alt="" width={48} height={48} />
+            <div>
+              <p class="small muted">Você sabia?</p>
+              <p class="curio__text" aria-live="polite">
+                {curio.text}
+              </p>
+              <p class="tip__source">Fonte: {curio.source}</p>
+              <button type="button" class="btn btn--sm btn--ghost mt" onClick={() => (markSeen('curiosidades'), setCurioN((n) => n + 1))}>
+                Outra curiosidade
+              </button>
+            </div>
+          </article>
         </section>
 
         <section class="section">

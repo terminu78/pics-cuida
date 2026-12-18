@@ -123,7 +123,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <Toggle label="Sons" hint="Sons suaves, gerados no próprio aparelho." checked={s.sound} onChange={(v) => (setState({ sound: v }), v && setTimeout(softBell, 50))} />
           {s.sound && (
             <>
-              <Toggle label="Sino na respiração" hint="Marca o inspirar e o expirar." checked={s.soundBell} onChange={(v) => (setState({ soundBell: v }), v && bell('in'))} />
+              <Toggle label="Sino e contagem" hint="Sino ao inspirar e expirar e um toque a cada segundo das contagens." checked={s.soundBell} onChange={(v) => (setState({ soundBell: v }), v && bell('in'))} />
               <Toggle label="Som de conquista" hint="Ao concluir tarefas e missões e ao comprar acessórios." checked={s.soundWin} onChange={(v) => (setState({ soundWin: v }), v && chime())} />
               <Toggle label="Vozes do companheiro" hint="Ao tocar no companheiro." checked={s.soundVoice} onChange={(v) => (setState({ soundVoice: v }), v && voice(s.companion!))} />
               <label class="list-row">
@@ -161,6 +161,16 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </select>
             </label>
           )}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Passeio guiado</h2>
+        <div class="card">
+          <p class="small">O companheiro mostra cada parte do app e onde tocar.</p>
+          <button type="button" class="btn btn--ghost btn--block mt" onClick={() => (setState({ tour: 1 }), onBack())}>
+            Fazer o passeio de novo
+          </button>
         </div>
       </section>
 

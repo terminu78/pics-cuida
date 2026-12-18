@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import type { CompanionId, PetMode } from '../types';
+import type { CompanionId, FloorId, PetMode } from '../types';
 import { setState, useStore } from '../hooks/useStore';
 import { useNow } from '../hooks/useEnvironment';
 import { getCompanion } from '../data/companions';
@@ -12,6 +12,12 @@ import { markSeen } from '../hooks/useStore';
 import { ACCESSORIES, COINS, accessoryUrl } from '../data/accessories';
 import { buyAccessory, toggleWear } from '../services/progress';
 
+const FLOORS: { id: FloorId; label: string }[] = [
+  { id: 'grama', label: 'Grama' },
+  { id: 'calcada', label: 'Calçada' },
+  { id: 'madeira', label: 'Madeira' },
+];
+
 const MODES: { id: PetMode; label: string }[] = [
   { id: 'idle', label: 'Parado' },
   { id: 'happy', label: 'Feliz' },
@@ -19,7 +25,7 @@ const MODES: { id: PetMode; label: string }[] = [
   { id: 'sleep', label: 'Dormir' },
 ];
 
-export function MyCompanion({ reduce }: { reduce: boolean }) {
+export function MyCompanion({ reduce, onHouse }: { reduce: boolean; onHouse: () => void }) {
   const s = useStore();
   const now = useNow();
   const [mode, setMode] = useState<PetMode>('idle');
@@ -50,7 +56,7 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
 
   return (
     <div>
-      <Landscape date={now} scene={s.scene} class="pet-stage">
+      <Landscape date={now} scene={s.scene} floor={s.floor} class="pet-stage">
         <div class="pet-stage__pet">
           <Companion id={s.companion!} height={150} mode={mode} wear={s.wearing} />
         </div>
@@ -64,6 +70,37 @@ export function MyCompanion({ reduce }: { reduce: boolean }) {
           ))}
         </div>
         {reduce && <p class="small muted center mt">Animações reduzidas estão ligadas.</p>}
+
+        <button type="button" class="card house-card mt has-star" onClick={() => (markSeen('casa'), onHouse())}>
+          <span class="diary-card__face" aria-hidden="true">
+            <Icon name="home" />
+          </span>
+          <span class="grow">
+            <strong>Casinha de {info.name}</strong>
+            <span class="muted small block">Entre e decore com tapete, cama, quadros e plantas.</span>
+          </span>
+          <Icon name="play" size={18} />
+          <NewStar id="casa" label="Novidade: casinha para decorar" />
+        </button>
+
+        <h2 class="section-title mt">
+          Chão do companheiro
+          <NewStar id="chao" inline label="Novidade: escolha o chão" />
+        </h2>
+        <div class="segmented" role="radiogroup" aria-label="Chão do companheiro">
+          {FLOORS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="radio"
+              aria-checked={s.floor === f.id}
+              class={s.floor === f.id ? 'is-on' : ''}
+              onClick={() => (markSeen('chao'), setState({ floor: f.id }))}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
 
         <section class="section card">
           <div class="row-between">

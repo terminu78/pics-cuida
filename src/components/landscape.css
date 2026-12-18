@@ -51,3 +51,17 @@
 @keyframes lsc-spin {
   to { transform: rotate(360deg); }
 }
+
+/* chão sob os pés do companheiro (opção em Meu companheiro). Padrões em SVG embutido, sem arquivos. */
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--ground) * 0.42 + 14px);
+  border-top: 3px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+.floor--madeira { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24'%3E%3Crect width='96' height='24' fill='%23B98B5F'/%3E%3Crect width='96' height='11' fill='%23C49668'/%3E%3Crect y='12' width='96' height='12' fill='%23B3855A'/%3E%3Crect y='11' width='96' height='1.2' fill='%238E6440'/%3E%3Crect y='23' width='96' height='1' fill='%238E6440'/%3E%3Crect width='1.4' height='11' fill='%238E6440'/%3E%3Crect x='58' width='1.4' height='11' fill='%238E6440'/%3E%3Crect x='30' y='12' width='1.4' height='12' fill='%238E6440'/%3E%3Crect x='80' y='12' width='1.4' height='12' fill='%238E6440'/%3E%3Cpath d='M8 5h22M66 4h18M40 17h26M6 19h14' stroke='%23A97C52' stroke-width='.8'/%3E%3C/svg%3E") repeat; background-size: 96px 24px; border-top-color: #8e6440; }
+.floor--calcada { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24'%3E%3Crect width='64' height='24' fill='%239C9585'/%3E%3Crect x='1' y='1' width='30' height='10' rx='3.5' fill='%23D6CFBF'/%3E%3Crect x='33' y='1' width='30' height='10' rx='3.5' fill='%23CFC7B5'/%3E%3Crect x='-15' y='13' width='30' height='10' rx='3.5' fill='%23CBC3B1'/%3E%3Crect x='17' y='13' width='30' height='10' rx='3.5' fill='%23D9D2C3'/%3E%3Crect x='49' y='13' width='30' height='10' rx='3.5' fill='%23CBC3B1'/%3E%3C/svg%3E") repeat; background-size: 64px 24px; border-top-color: #8f8878; }

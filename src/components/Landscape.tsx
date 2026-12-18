@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
-import type { SceneId } from '../types';
+import type { FloorId, SceneId } from '../types';
 import { hourOf, isDarkSky, orbAt, skyAt, type Sky } from './sky';
 import './landscape.css';
 
@@ -140,7 +140,19 @@ const FAR: Record<SceneId, string> = {
   campo: 'M0 206 C80 186 150 188 210 198 C270 208 330 184 390 190 L390 240 L0 240Z',
 };
 
-export function Landscape({ date, scene = 'montanha', children, class: cls = '' }: { date: Date; scene?: SceneId; children?: ComponentChildren; class?: string }) {
+export function Landscape({
+  date,
+  scene = 'montanha',
+  floor = 'grama',
+  children,
+  class: cls = '',
+}: {
+  date: Date;
+  scene?: SceneId;
+  floor?: FloorId;
+  children?: ComponentChildren;
+  class?: string;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const id = (n: string) => `${n}-${uid}`;
   const hour = hourOf(date);
@@ -245,6 +257,7 @@ export function Landscape({ date, scene = 'montanha', children, class: cls = '' 
         <path d="M0 274 C90 266 290 266 390 272 L390 300 L0 300Z" fill={p.front} />
       </svg>
       <div class="landscape__ground" />
+      {floor !== 'grama' && <div class={`floor floor--${floor}`} style={{ filter: `brightness(${(1 - p.stars * 0.5).toFixed(2)})` }} aria-hidden="true" />}
       {children}
     </div>
   );

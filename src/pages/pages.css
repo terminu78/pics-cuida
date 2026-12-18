@@ -561,3 +561,11 @@ main h1:focus { outline: none; }
 .reminder img { width: 44px; height: 44px; object-fit: contain; flex: none; }
 .reminder p { flex: 1 1 160px; font-size: 0.95rem; }
 .reminder__btns { display: flex; gap: 8px; margin-left: auto; }
+
+.screen.has-tour { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 170px); }
+.tour { z-index: 32; border-color: #f2c14e; border-width: 2px; }
+.tour img { width: 52px; height: 52px; }
+.curio { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.curio img { width: 48px; height: 48px; object-fit: contain; }
+.curio__text { font-size: 1rem; }
+.house-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; position: relative; }

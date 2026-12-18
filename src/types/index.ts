@@ -2,6 +2,7 @@ export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha
 export type Pose = 'parado' | 'piscar' | 'feliz' | 'dormindo';
 export type PetMode = 'idle' | 'happy' | 'play' | 'sleep' | 'rest';
 export type Ambience = 'off' | 'vento' | 'chuva' | 'passaros';
+export type FloorId = 'grama' | 'calcada' | 'madeira';
 export type SceneId = 'montanha' | 'floresta' | 'campo';
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type Period = 'manha' | 'tarde' | 'noite';
@@ -77,4 +78,13 @@ export interface AppState {
   reminders: boolean;
   /** Intervalo dos lembretes, em minutos de app aberto. */
   remindEvery: number;
+  /** Versão das preferências (para migrar padrões novos uma vez só). */
+  cfgV: number;
+  /** Chão sob os pés do companheiro. */
+  floor: FloorId;
+  /** Passeio guiado: 0 = ainda não feito, 1..5 = parada atual, 6 = concluído, -1 = recusado. */
+  tour: number;
+  /** Casinha: itens comprados ("lugar:opção") e o que está em cada lugar. */
+  homeOwned: string[];
+  home: Record<string, string>;
 }

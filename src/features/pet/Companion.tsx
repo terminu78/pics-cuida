@@ -4,6 +4,7 @@ import { getCompanion, poseSize, poseUrl } from '../../data/companions';
 import { accessoryUrl, anchorFor, getAccessory, wornArt } from '../../data/accessories';
 import { usePageVisible } from '../../hooks/useEnvironment';
 import { voice } from '../../services/sound';
+import { CURIOSITIES } from '../../data/curiosities';
 import './companion.css';
 
 const POSES: Pose[] = ['parado', 'piscar', 'feliz', 'dormindo'];
@@ -38,6 +39,7 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
   const [reaction, setReaction] = useState(0); // >0 enquanto reage ao toque
   const [bubble, setBubble] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
+  const bubbleAt = useRef(0);
 
   // descansando na grama usa a pose deitada, mas sem os "zzz"
   const lying = (mode === 'sleep' || mode === 'rest') && !reaction;
@@ -91,8 +93,15 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
     later(() => setReaction((r) => (r === n ? 0 : r)), mode === 'sleep' ? 2600 : 1600);
     if (talk) {
       const pool = lying ? info.sleepLines : info.lines;
-      setBubble(pool[Math.floor(Math.random() * pool.length)]);
-      later(() => setBubble(null), 2800);
+      // às vezes, acordado, conta uma curiosidade de saúde
+      const text =
+        !lying && Math.random() < 0.35
+          ? `Sabia? ${CURIOSITIES[Math.floor(Math.random() * CURIOSITIES.length)].text}`
+          : pool[Math.floor(Math.random() * pool.length)];
+      setBubble(text);
+      const n = Date.now();
+      bubbleAt.current = n;
+      later(() => bubbleAt.current === n && setBubble(null), Math.max(2800, text.length * 60));
     }
   };
 

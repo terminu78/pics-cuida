@@ -1,0 +1,20 @@
+.house { gap: 14px; }
+.house__room {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  aspect-ratio: 6 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.house__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.house__pet { position: absolute; translate: -50% 0; z-index: 1; }
+.house__panel { display: grid; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; }
+.house__opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.house__opt { display: grid; gap: 8px; justify-items: start; padding: 12px; border: 2px solid transparent; }
+.house__opt.is-on { border-color: var(--primary); }
+.house__opt.is-preview { border-color: #f2c14e; }
+.coins--sm { margin: 0; font-size: 0.95rem; }
+.coins--sm strong { font-size: 1rem; }

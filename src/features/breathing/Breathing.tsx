@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../../components/Icon';
 import { usePageVisible } from '../../hooks/useEnvironment';
-import { bell, useAmbience } from '../../services/sound';
+import { bell, tick, useAmbience } from '../../services/sound';
 import './breathing.css';
 
 /**
@@ -28,7 +28,10 @@ export function Breathing({ seconds = 60, onDone, onClose }: { seconds?: number;
 
   // sino no início de cada fase (inspirar / expirar)
   useEffect(() => {
-    if (running && visible && !done && elapsed % PHASE === 0) bell(Math.floor(elapsed / PHASE) % 2 === 0 ? 'in' : 'out');
+    if (!running || !visible || done) return;
+    // sino ao trocar de fase; um "toc" a cada segundo da contagem
+    if (elapsed % PHASE === 0) bell(Math.floor(elapsed / PHASE) % 2 === 0 ? 'in' : 'out');
+    else tick(elapsed % PHASE === PHASE - 1);
   }, [elapsed, running]);
   useAmbience(!done, visible);
 

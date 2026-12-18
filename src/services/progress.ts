@@ -4,6 +4,7 @@ import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
 import { todayKey } from './storage';
+import { hasItem, houseKey, houseOption } from '../data/house';
 import { chime } from './sound';
 
 /** Bônus de moedas ao chegar a um nível novo (só na primeira vez em cada nível). */
@@ -89,4 +90,22 @@ export function toggleWear(id: string) {
   if (!a || !s.owned.includes(id)) return;
   if (s.wearing.includes(id)) setState({ wearing: s.wearing.filter((x) => x !== id) });
   else setState({ wearing: [...s.wearing.filter((x) => getAccessory(x)?.slot !== a.slot), id] });
+}
+
+/** Casinha: compra um móvel e já coloca no lugar. */
+export function buyHomeItem(slot: string, opt: string): boolean {
+  const o = houseOption(slot, opt);
+  const s = getState();
+  const key = houseKey(slot, opt);
+  if (!o || o.price === 0 || s.homeOwned.includes(key) || s.coins < o.price) return false;
+  setState({ coins: s.coins - o.price, homeOwned: [...s.homeOwned, key], home: { ...s.home, [slot]: opt } });
+  chime();
+  return true;
+}
+
+/** Casinha: troca o que está num lugar (só opções grátis ou compradas). */
+export function placeHomeItem(slot: string, opt: string) {
+  const s = getState();
+  if (!hasItem(s.homeOwned, slot, opt)) return;
+  setState({ home: { ...s.home, [slot]: opt } });
 }

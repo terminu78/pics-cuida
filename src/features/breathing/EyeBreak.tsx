@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../../components/Icon';
 import { usePageVisible } from '../../hooks/useEnvironment';
-import { useAmbience } from '../../services/sound';
+import { tick, useAmbience } from '../../services/sound';
 import './breathing.css';
 
 /** Pausa visual de 20 segundos (regra 20-20-20). */
@@ -19,6 +19,7 @@ export function EyeBreak({ seconds = 20, onDone, onClose }: { seconds?: number; 
 
   useEffect(() => {
     if (left === 0) onDone();
+    else if (left < seconds && visible) tick(left <= 3);
   }, [left]);
 
   return (

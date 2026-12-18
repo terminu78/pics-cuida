@@ -11,14 +11,14 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'aprender', label: 'Aprender', icon: 'book' },
 ];
 
-export function BottomNav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
+export function BottomNav({ tab, onChange, hint }: { tab: Tab; onChange: (t: Tab) => void; hint?: Tab | null }) {
   return (
     <nav class="bottom-nav" aria-label="Navegação principal">
       {TABS.map((t) => (
         <button
           key={t.id}
           type="button"
-          class={`bottom-nav__item ${tab === t.id ? 'is-active' : ''}`}
+          class={`bottom-nav__item ${tab === t.id ? 'is-active' : ''} ${hint === t.id ? 'is-hint' : ''}`}
           aria-current={tab === t.id ? 'page' : undefined}
           onClick={() => onChange(t.id)}
         >

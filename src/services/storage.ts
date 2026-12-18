@@ -1,6 +1,7 @@
-import type { Ambience, AppState, CompanionId, SceneId, ThemePref } from '../types';
+import type { Ambience, AppState, FloorId, CompanionId, SceneId, ThemePref } from '../types';
 import { SCENES } from '../data/scenes';
 import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
+import { HOUSE_IDS, cleanHome } from '../data/house';
 import { levelOf } from '../data/activities';
 import { COMPANION_IDS } from '../data/companions';
 import { DIARY_KEY } from './diary';
@@ -21,7 +22,7 @@ export const defaultState = (): AppState => ({
   name: '',
   theme: 'auto',
   reduceMotion: false,
-  sound: false,
+  sound: true,
   nightStart: 19,
   xp: 0,
   day: todayKey(),
@@ -42,9 +43,14 @@ export const defaultState = (): AppState => ({
   soundBell: true,
   soundWin: true,
   soundVoice: true,
-  ambience: 'vento',
+  ambience: 'passaros',
   reminders: false,
   remindEvery: 45,
+  cfgV: 2,
+  floor: 'grama',
+  tour: 0,
+  homeOwned: [],
+  home: {},
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -60,13 +66,15 @@ export function sanitize(raw: unknown): AppState {
   const r = raw as Record<string, unknown>;
   const owned = strList(r.owned, 50).filter((x) => ACCESSORY_IDS.includes(x));
   const xp = isInt(r.xp, 0, 10_000_000) ? r.xp : 0;
+  const newCfg = isInt(r.cfgV, 2, 100);
   return {
     v: 1,
     companion: COMPANION_IDS.includes(r.companion as CompanionId) ? (r.companion as CompanionId) : null,
     name: typeof r.name === 'string' ? r.name.slice(0, 30) : d.name,
     theme: (['auto', 'light', 'dark'] as ThemePref[]).includes(r.theme as ThemePref) ? (r.theme as ThemePref) : d.theme,
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : d.reduceMotion,
-    sound: typeof r.sound === 'boolean' ? r.sound : d.sound,
+    // até a versão 2 os sons vinham desligados: liga uma vez (som, voz e natureza)
+    sound: typeof r.sound === 'boolean' && newCfg ? r.sound : d.sound,
     nightStart: isInt(r.nightStart, 16, 23) ? r.nightStart : d.nightStart,
     xp,
     day: typeof r.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.day) ? r.day : d.day,
@@ -87,8 +95,13 @@ export function sanitize(raw: unknown): AppState {
     wearing: cleanWearing(strList(r.wearing, 10), owned),
     soundBell: typeof r.soundBell === 'boolean' ? r.soundBell : d.soundBell,
     soundWin: typeof r.soundWin === 'boolean' ? r.soundWin : d.soundWin,
-    soundVoice: typeof r.soundVoice === 'boolean' ? r.soundVoice : d.soundVoice,
-    ambience: (['off', 'vento', 'chuva', 'passaros'] as Ambience[]).includes(r.ambience as Ambience) ? (r.ambience as Ambience) : d.ambience,
+    soundVoice: typeof r.soundVoice === 'boolean' && newCfg ? r.soundVoice : d.soundVoice,
+    ambience: newCfg && (['off', 'vento', 'chuva', 'passaros'] as Ambience[]).includes(r.ambience as Ambience) ? (r.ambience as Ambience) : d.ambience,
+    cfgV: 2,
+    tour: isInt(r.tour, -1, 6) ? r.tour : 0,
+    homeOwned: strList(r.homeOwned, 100).filter((x) => HOUSE_IDS.includes(x)),
+    home: cleanHome(r.home, strList(r.homeOwned, 100)),
+    floor: (['grama', 'calcada', 'madeira'] as FloorId[]).includes(r.floor as FloorId) ? (r.floor as FloorId) : 'grama',
     reminders: typeof r.reminders === 'boolean' ? r.reminders : d.reminders,
     remindEvery: [20, 30, 45, 60, 90].includes(r.remindEvery as number) ? (r.remindEvery as number) : d.remindEvery,
     scene: SCENES.some((x) => x.id === r.scene) ? (r.scene as SceneId) : 'montanha',

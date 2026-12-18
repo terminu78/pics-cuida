@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { usePageVisible } from '../../hooks/useEnvironment';
+import { bell, tick } from '../../services/sound';
 
 /** Cronômetro de um passo: a pessoa toca para começar; ao terminar, vibra de leve (se o aparelho permitir). */
 export function StepTimer({ seconds }: { seconds: number }) {
@@ -13,7 +14,9 @@ export function StepTimer({ seconds }: { seconds: number }) {
   }, [left, visible]);
 
   useEffect(() => {
+    if (left !== null && left > 0) tick(left <= 3);
     if (left === 0) {
+      bell('in');
       try {
         navigator.vibrate?.(180);
       } catch {

@@ -19,11 +19,13 @@ import { CheckIn } from './features/checkin/CheckIn';
 import { MissionPlayer } from './features/missions/MissionPlayer';
 import { Diary } from './features/diary/Diary';
 import { Reminder } from './features/reminders/Reminder';
+import { Tour, TOUR_DONE, tourTarget } from './features/tour/Tour';
+import { House } from './features/house/House';
 import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
 /** Camadas de tela cheia: atividades, conversa e missões ("m:<id>"). */
-export type OverlayId = ActivityId | 'conversa' | 'diario' | `m:${string}`;
+export type OverlayId = ActivityId | 'conversa' | 'diario' | 'casa' | `m:${string}`;
 
 export function App() {
   const s = useStore();
@@ -89,10 +91,11 @@ export function App() {
   if (!s.companion) return <Onboarding />;
 
   const tab = route === 'configuracoes' ? 'inicio' : route;
+  const touring = s.tour >= 0 && s.tour < TOUR_DONE && (s.tour > 0 || route === 'inicio');
 
   return (
     <>
-      <main class="screen" key={route} inert={!!activity}>
+      <main class={`screen ${touring ? 'has-tour' : ''}`} key={route} inert={!!activity}>
         {route === 'configuracoes' ? (
           <Settings onBack={() => goBack(() => go('inicio'))} />
         ) : route === 'inicio' ? (
@@ -102,13 +105,13 @@ export function App() {
         ) : route === 'jornada' ? (
           <Journey onDiary={() => openActivity('diario')} />
         ) : route === 'companheiro' ? (
-          <MyCompanion reduce={reduce} />
+          <MyCompanion reduce={reduce} onHouse={() => openActivity('casa')} />
         ) : (
           <Knowledge />
         )}
       </main>
       <div inert={!!activity}>
-        <BottomNav tab={tab} onChange={go} />
+        <BottomNav tab={tab} onChange={go} hint={activity ? null : tourTarget(s.tour, route)} />
       </div>
 
       {activity === 'respirar' && (
@@ -127,6 +130,11 @@ export function App() {
           <CheckIn companion={s.companion} onClose={closeActivity} onStart={startMission} />
         </Overlay>
       )}
+      {activity === 'casa' && (
+        <Overlay label="Casinha do companheiro" onClose={closeActivity}>
+          <House onClose={closeActivity} />
+        </Overlay>
+      )}
       {activity === 'diario' && (
         <Overlay label="Diário de humor" onClose={closeActivity}>
           <Diary onClose={closeActivity} />
@@ -138,7 +146,8 @@ export function App() {
         </Overlay>
       )}
 
-      <Reminder busy={!!activity} onActivity={openActivity} onGo={go} />
+      <Reminder busy={!!activity || touring} onActivity={openActivity} onGo={go} />
+      <Tour route={route} busy={!!activity} onGo={go} />
 
       {update && !activity && (
         <div class="toast" role="status">

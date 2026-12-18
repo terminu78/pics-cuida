@@ -57,6 +57,13 @@ export function bell(phase: 'in' | 'out') {
   if (on('soundBell')) bellAt(phase === 'in' ? 528 : 396);
 }
 
+/** Contagem: um "toc" de madeira por segundo; o último segundo é um pouco mais agudo. */
+export function tick(last = false) {
+  if (!on('soundBell')) return;
+  tone(last ? 1320 : 990, 0, 0.07, 0.09, 'triangle');
+  tone(last ? 660 : 495, 0, 0.05, 0.05, 'sine');
+}
+
 /** Conquista: arpejo curto e leve. */
 export function chime() {
   if (!on('soundWin')) return;
