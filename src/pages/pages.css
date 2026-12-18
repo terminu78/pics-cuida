@@ -568,4 +568,10 @@ main h1:focus { outline: none; }
 .curio { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
 .curio img { width: 48px; height: 48px; object-fit: contain; }
 .curio__text { font-size: 1rem; }
+.houses-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.house-tile { position: relative; display: grid; justify-items: start; align-content: start; gap: 6px; width: 100%; min-height: 150px; text-align: left; padding: 16px; }
+.houses-row > .card { margin: 0; }
+.house-tile strong { font-size: 1.08rem; }
+.house-tile__pet { width: 48px; height: 48px; border-radius: 50%; background: #EAE5D9; display: grid; place-items: center; overflow: hidden; }
+.house-tile__pet img { width: 44px; height: 44px; object-fit: contain; }
 .house-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; position: relative; }

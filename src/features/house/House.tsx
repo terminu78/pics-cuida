@@ -272,14 +272,13 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
         </>
       )}
       {arranging && sel && (
-        <ellipse class="house__sel" cx={sel[0]} cy={sel[1]} rx="24" ry="7" fill="none" stroke="#F7F7F3" stroke-width="2.5" stroke-dasharray="5 4" pointer-events="none" />
+        <ellipse class="house__sel" cx={sel[0]} cy={sel[1]} rx="30" ry="9" fill="none" stroke="#F2C14E" stroke-width="3" stroke-dasharray="5 4" pointer-events="none" />
       )}
     </svg>
   );
 }
 
 /* ---------- tela de Minha casa ---------- */
-const STEP = 8;
 const pct = (x: number, y: number) => ({ left: `${(Math.min(332, Math.max(28, x)) / 360) * 100}%`, bottom: `${((300 - y) / 300) * 100}%` });
 
 export function House({ onClose }: { onClose: () => void }) {
@@ -323,15 +322,22 @@ export function House({ onClose }: { onClose: () => void }) {
     if (!at) return;
     setDrag({ slot: g.slot, d: clampPos(g.slot, [g.d[0] + at[0] - g.x, g.d[1] + at[1] - g.y], pendant(g.slot)) });
   };
-  const onUp = () => {
+  // toque no chão/parede (fora de um móvel): leva o móvel escolhido até ali
+  const tap = useRef<{ x: number; y: number } | null>(null);
+  const onDown = (e: PointerEvent) => {
+    tap.current = panel === 'arrumar' && !grab.current ? { x: e.clientX, y: e.clientY } : null;
+  };
+  const onUp = (e: PointerEvent) => {
     if (drag) moveHomeItem(drag.slot, drag.d);
+    const t = tap.current;
+    tap.current = null;
+    if (t && selected && !grab.current && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) {
+      const at = toSvg(e);
+      const spot = HOME_SPOTS[selected];
+      if (at && spot) moveHomeItem(selected, pendant(selected) ? [at[0] - 180, 0] : [at[0] - spot.x, at[1] - spot.y]);
+    }
     grab.current = null;
     setDrag(null);
-  };
-  const nudge = (dx: number, dy: number) => {
-    if (!selected) return;
-    const d = s.homePos[selected] ?? [0, 0];
-    moveHomeItem(selected, clampPos(selected, [d[0] + dx, d[1] + dy], pendant(selected)));
   };
 
   // largura da sala para escalar os companheiros junto com o desenho
@@ -374,7 +380,7 @@ export function House({ onClose }: { onClose: () => void }) {
         </span>
       </header>
 
-      <div class="house__room" ref={box} onPointerMove={onMove as never} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div class={`house__room ${panel === 'arrumar' ? 'is-big' : ''}`} ref={box} onPointerDown={onDown as never} onPointerMove={onMove as never} onPointerUp={onUp as never} onPointerCancel={() => ((tap.current = null), (grab.current = null), setDrag(null))}>
         <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} />
         <div class={`house__pet ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={petAt}>
           <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} />
@@ -421,8 +427,16 @@ export function House({ onClose }: { onClose: () => void }) {
             <p class="small muted">Ainda não há móveis para mudar de lugar. Compre algum em "Decorar".</p>
           ) : (
             <>
-              <p class="small muted">Arraste o móvel na casa ou escolha abaixo e use as setas.</p>
-              <div class="chips-scroll" role="radiogroup" aria-label="Móvel para mudar de lugar">
+              <p class="house__how" aria-live="polite">
+                {selected ? (
+                  <>
+                    <strong>1.</strong> Escolhido: <strong>{HOUSE.find((x) => x.id === selected)?.name}</strong>. <strong>2.</strong> Toque na casa onde ele deve ficar, ou arraste.
+                  </>
+                ) : (
+                  <>Toque num móvel para escolher.</>
+                )}
+              </p>
+              <div class="house__picks" role="radiogroup" aria-label="Móvel para mudar de lugar">
                 {placed.map((k) => (
                   <button key={k} type="button" role="radio" aria-checked={selected === k} class={`filter ${selected === k ? 'is-on' : ''}`} onClick={() => setSelected(k)}>
                     {HOUSE.find((x) => x.id === k)?.name}
@@ -430,27 +444,9 @@ export function House({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
               {selected && (
-                <div class="house__pad">
-                  <span />
-                  <button type="button" class="icon-btn" aria-label="Mover para cima" disabled={pendant(selected)} onClick={() => nudge(0, -STEP)}>
-                    <span class="rot-90"><Icon name="back" /></span>
-                  </button>
-                  <span />
-                  <button type="button" class="icon-btn" aria-label="Mover para a esquerda" onClick={() => nudge(-STEP, 0)}>
-                    <Icon name="back" />
-                  </button>
-                  <button type="button" class="btn btn--sm btn--ghost" onClick={() => moveHomeItem(selected, [0, 0])}>
-                    Lugar original
-                  </button>
-                  <button type="button" class="icon-btn" aria-label="Mover para a direita" onClick={() => nudge(STEP, 0)}>
-                    <span class="rot-180"><Icon name="back" /></span>
-                  </button>
-                  <span />
-                  <button type="button" class="icon-btn" aria-label="Mover para baixo" disabled={pendant(selected)} onClick={() => nudge(0, STEP)}>
-                    <span class="rot-270"><Icon name="back" /></span>
-                  </button>
-                  <span />
-                </div>
+                <button type="button" class="btn btn--sm btn--ghost" onClick={() => moveHomeItem(selected, [0, 0])}>
+                  Voltar {HOUSE.find((x) => x.id === selected)?.name} ao lugar original
+                </button>
               )}
             </>
           )

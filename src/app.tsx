@@ -102,7 +102,7 @@ export function App() {
         {route === 'configuracoes' ? (
           <Settings onBack={() => goBack(() => go('inicio'))} />
         ) : route === 'inicio' ? (
-          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} onTalk={openTalk} onMission={(id) => openActivity(`m:${id}`)} onHouse={() => openActivity('casa')} />
+          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} onTalk={openTalk} onMission={(id) => openActivity(`m:${id}`)} onHouse={() => openActivity('casa')} onPetHome={() => openActivity('toca')} />
         ) : route === 'autocuidado' ? (
           <SelfCare onActivity={openActivity} onMission={(id) => openActivity(`m:${id}`)} />
         ) : route === 'jornada' ? (

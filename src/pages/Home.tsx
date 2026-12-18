@@ -37,9 +37,10 @@ interface Props {
   onTalk: () => void;
   onMission: (id: string) => void;
   onHouse: () => void;
+  onPetHome: () => void;
 }
 
-export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTalk, onMission, onHouse }: Props) {
+export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTalk, onMission, onHouse, onPetHome }: Props) {
   const s = useStore();
   const now = useNow();
   const visible = usePageVisible();
@@ -279,6 +280,28 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
           )}
         </section>
 
+        <section class="section" aria-labelledby="casas-titulo">
+          <h2 class="section-title" id="casas-titulo">Casas</h2>
+          <div class="houses-row">
+            <button type="button" class="card house-tile has-star" onClick={() => (markSeen('minhacasa'), onHouse())}>
+              <span class="diary-card__face" aria-hidden="true">
+                <Icon name="home" />
+              </span>
+              <strong>Minha casa</strong>
+              <span class="muted small">Arrume os móveis do seu jeito.</span>
+              <NewStar id="minhacasa" label="Novidade: sua casa, com visitas" />
+            </button>
+            <button type="button" class="card house-tile has-star" onClick={() => (markSeen('toca'), onPetHome())}>
+              <span class="house-tile__pet" aria-hidden="true">
+                <img src={poseUrl(s.companion!, 'feliz')} alt="" width={44} height={44} />
+              </span>
+              <strong>Casa dos companheiros</strong>
+              <span class="muted small">Visite a casa de {pet.name} e dos amigos.</span>
+              <NewStar id="toca" label="Novidade: conheça a casa dos companheiros" />
+            </button>
+          </div>
+        </section>
+
         <section class="section">
           <h2 class="section-title">
             Brincar no cenário
@@ -302,18 +325,6 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             </button>
           </div>
         </section>
-
-        <button type="button" class="card house-card has-star" onClick={() => (markSeen('minhacasa'), onHouse())}>
-          <span class="diary-card__face" aria-hidden="true">
-            <Icon name="home" />
-          </span>
-          <span class="grow">
-            <strong>Minha casa</strong>
-            <span class="muted small block">Arrume os móveis do seu jeito e receba a visita dos companheiros.</span>
-          </span>
-          <Icon name="play" size={18} />
-          <NewStar id="minhacasa" label="Novidade: sua casa, com visitas" />
-        </button>
 
         <section class="section">
           <h2 class="section-title">
