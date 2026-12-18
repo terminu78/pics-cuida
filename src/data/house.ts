@@ -86,6 +86,24 @@ export const HOUSE: HouseSlot[] = [
       { id: 'livros', name: 'Estante de livros', price: 45 },
     ],
   },
+  {
+    id: 'sofa',
+    name: 'Sofá',
+    base: 'nenhum',
+    options: [
+      { id: 'nenhum', name: 'Sem sofá', price: 0 },
+      { id: 'azul', name: 'Sofá azul com almofadas', price: 60 },
+    ],
+  },
+  {
+    id: 'mesa',
+    name: 'Mesinha',
+    base: 'nenhum',
+    options: [
+      { id: 'nenhum', name: 'Sem mesinha', price: 0 },
+      { id: 'redonda', name: 'Mesinha com chá e suculenta', price: 35 },
+    ],
+  },
 ];
 
 export const houseKey = (slot: string, opt: string) => `${slot}:${opt}`;

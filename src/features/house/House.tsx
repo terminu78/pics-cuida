@@ -144,22 +144,17 @@ function Plant({ v }: { v: string }) {
   );
 }
 
-function Shelf({ v }: { v: string }) {
-  if (v !== 'livros') return null;
-  const books = ['#54758D', '#77917B', '#C98B6B', '#EAD9A8', '#405E50', '#A9C6D5'];
-  return (
-    <g>
-      <rect x="286" y="96" width="62" height="114" rx="3" fill="#A97C52" />
-      {[100, 136, 172].map((y, r) => (
-        <g key={y}>
-          <rect x="290" y={y} width="54" height="32" fill="#8E6440" />
-          {books.slice(r, r + 4).map((c, i) => (
-            <rect key={i} x={292 + i * 12} y={y + 6 + (i % 2) * 3} width="10" height={26 - (i % 2) * 3} rx="1" fill={c} />
-          ))}
-        </g>
-      ))}
-    </g>
-  );
+/** Móveis desenhados pela autora (arte em public/house). x, y = centro da base no chão; w = largura. */
+const ART: Record<string, { file: string; size: [number, number]; x: number; y: number; w: number }> = {
+  'estante:livros': { file: 'estante', size: [310, 360], x: 316, y: 226, w: 74 },
+  'sofa:azul': { file: 'sofa', size: [360, 273], x: 178, y: 226, w: 118 },
+  'mesa:redonda': { file: 'mesa', size: [360, 331], x: 292, y: 290, w: 66 },
+};
+function Art({ slot, v }: { slot: string; v: string }) {
+  const a = ART[`${slot}:${v}`];
+  if (!a) return null;
+  const h = (a.w * a.size[1]) / a.size[0];
+  return <image href={`${import.meta.env.BASE_URL}house/${a.file}.webp`} x={a.x - a.w / 2} y={a.y - h} width={a.w} height={h} />;
 }
 
 function Room({ look, night, sky }: { look: Record<string, string>; night: boolean; sky: { top: string; bottom: string } }) {
@@ -195,9 +190,14 @@ function Room({ look, night, sky }: { look: Record<string, string>; night: boole
       ))}
       <rect y="204" width="360" height="7" fill="#F7F7F3" opacity="0.75" />
       <Picture v={look.quadro} />
-      <Shelf v={look.estante} />
+      <Art slot="estante" v={look.estante} />
+      <Art slot="sofa" v={look.sofa} />
       <Rug v={look.tapete} />
-      <Plant v={look.planta} />
+      {/* planta entre o sofá e a estante */}
+      <g transform="translate(-76 0)">
+        <Plant v={look.planta} />
+      </g>
+      <Art slot="mesa" v={look.mesa} />
       <Bed v={look.cama} />
       {night && <rect width="360" height="300" fill="#14202c" opacity="0.32" />}
       {/* a luz vem depois da sombra da noite, para o brilho aparecer */}
