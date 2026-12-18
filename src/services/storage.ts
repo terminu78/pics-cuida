@@ -1,7 +1,7 @@
 import type { Ambience, AppState, FloorId, CompanionId, SceneId, ThemePref } from '../types';
 import { SCENES } from '../data/scenes';
 import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
-import { HOUSE_IDS, cleanHome } from '../data/house';
+import { HOUSE_IDS, cleanHome, cleanHomePos } from '../data/house';
 import { levelOf } from '../data/activities';
 import { COMPANION_IDS } from '../data/companions';
 import { DIARY_KEY } from './diary';
@@ -51,6 +51,7 @@ export const defaultState = (): AppState => ({
   tour: 0,
   homeOwned: [],
   home: {},
+  homePos: {},
   gamesToday: 0,
 });
 
@@ -103,6 +104,7 @@ export function sanitize(raw: unknown): AppState {
     gamesToday: isInt(r.gamesToday, 0, 100) ? r.gamesToday : 0,
     homeOwned: strList(r.homeOwned, 100).filter((x) => HOUSE_IDS.includes(x)),
     home: cleanHome(r.home, strList(r.homeOwned, 100)),
+    homePos: cleanHomePos(r.homePos),
     floor: (['grama', 'calcada', 'madeira'] as FloorId[]).includes(r.floor as FloorId) ? (r.floor as FloorId) : 'grama',
     reminders: typeof r.reminders === 'boolean' ? r.reminders : d.reminders,
     remindEvery: [20, 30, 45, 60, 90].includes(r.remindEvery as number) ? (r.remindEvery as number) : d.remindEvery,

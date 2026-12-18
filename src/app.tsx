@@ -21,12 +21,13 @@ import { Diary } from './features/diary/Diary';
 import { Reminder } from './features/reminders/Reminder';
 import { Tour, TOUR_DONE, tourTarget } from './features/tour/Tour';
 import { House } from './features/house/House';
+import { PetHome } from './features/pethome/PetHome';
 import { GAMES, Game, type GameId } from './features/games/Games';
 import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
 /** Camadas de tela cheia: atividades, conversa e missões ("m:<id>"). */
-export type OverlayId = ActivityId | 'conversa' | 'diario' | 'casa' | `m:${string}` | `g:${GameId}`;
+export type OverlayId = ActivityId | 'conversa' | 'diario' | 'casa' | 'toca' | `m:${string}` | `g:${GameId}`;
 
 export function App() {
   const s = useStore();
@@ -101,13 +102,13 @@ export function App() {
         {route === 'configuracoes' ? (
           <Settings onBack={() => goBack(() => go('inicio'))} />
         ) : route === 'inicio' ? (
-          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} onTalk={openTalk} onMission={(id) => openActivity(`m:${id}`)} />
+          <Home reduce={reduce} celebrate={celebrate} onOpenSettings={() => go('configuracoes')} onActivity={openActivity} onGo={go} onTalk={openTalk} onMission={(id) => openActivity(`m:${id}`)} onHouse={() => openActivity('casa')} />
         ) : route === 'autocuidado' ? (
           <SelfCare onActivity={openActivity} onMission={(id) => openActivity(`m:${id}`)} />
         ) : route === 'jornada' ? (
           <Journey onDiary={() => openActivity('diario')} />
         ) : route === 'companheiro' ? (
-          <MyCompanion reduce={reduce} onHouse={() => openActivity('casa')} onGame={(g) => openActivity(`g:${g}`)} />
+          <MyCompanion reduce={reduce} onPetHome={() => openActivity('toca')} onGame={(g) => openActivity(`g:${g}`)} />
         ) : (
           <Knowledge />
         )}
@@ -138,8 +139,13 @@ export function App() {
         </Overlay>
       )}
       {activity === 'casa' && (
-        <Overlay label="Casinha do companheiro" onClose={closeActivity}>
+        <Overlay label="Minha casa" onClose={closeActivity}>
           <House onClose={closeActivity} />
+        </Overlay>
+      )}
+      {activity === 'toca' && (
+        <Overlay label="Casa do companheiro" onClose={closeActivity}>
+          <PetHome onClose={closeActivity} />
         </Overlay>
       )}
       {activity === 'diario' && (

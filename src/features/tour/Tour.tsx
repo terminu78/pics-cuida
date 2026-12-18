@@ -16,7 +16,7 @@ export const TOUR: Stop[] = [
   { tab: 'inicio', text: (n) => `Oi! Eu sou ${n}. Quer conhecer o app comigo? É rapidinho.`, btn: 'Vamos!' },
   { tab: 'autocuidado', text: () => 'Aqui ficam as missões: exercícios curtos e guiados para dores, ansiedade e estresse. Escolha um tema e toque numa missão.', btn: 'Próxima parada' },
   { tab: 'jornada', text: () => 'Na Jornada você vê seu nível, marca as tarefas do dia, escreve no diário e escolhe a região do Início.', btn: 'Próxima parada' },
-  { tab: 'companheiro', text: () => 'Este é o meu cantinho! Aqui você escolhe meu chão, compra acessórios e decora a minha casinha.', btn: 'Próxima parada' },
+  { tab: 'companheiro', text: () => 'Este é o meu cantinho! Aqui você escolhe meu chão, compra acessórios e visita a minha casa. A sua casa, para decorar e receber visitas, fica no Início.', btn: 'Próxima parada' },
   { tab: 'aprender', text: () => 'Em Aprender tem dicas de saúde, todas com fonte. Pronto, conhecemos tudo! No primeiro passeio você ganha 10 moedas.', btn: 'Voltar ao início' },
 ];
 const LABEL: Record<Tab, string> = { inicio: 'Início', autocuidado: 'Autocuidado', jornada: 'Jornada', companheiro: 'Companheiro', aprender: 'Aprender' };

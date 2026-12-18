@@ -126,3 +126,55 @@ export function cleanHome(raw: unknown, owned: string[]): Record<string, string>
 
 /** Decoração atual (com as opções padrão nos lugares vazios). */
 export const homeLook = (home: Record<string, string>) => Object.fromEntries(HOUSE.map((s) => [s.id, home[s.id] ?? s.base]));
+
+/**
+ * Minha casa: onde cada móvel fica. `x, y` = ponto de apoio padrão (base no chão ou centro na parede);
+ * a pessoa arrasta o móvel e guardamos só o deslocamento, sempre dentro da área permitida.
+ */
+export interface HomeSpot {
+  x: number;
+  y: number;
+  /** Área permitida para o ponto de apoio. */
+  box: [minX: number, maxX: number, minY: number, maxY: number];
+  /** Fica rente ao chão (desenhado antes de tudo, como o tapete). */
+  flat?: boolean;
+}
+const FLOOR: HomeSpot['box'] = [24, 336, 214, 298];
+export const HOME_SPOTS: Record<string, HomeSpot> = {
+  tapete: { x: 214, y: 262, box: [70, 290, 228, 286], flat: true },
+  cama: { x: 110, y: 266, box: [56, 304, 228, 298] },
+  sofa: { x: 178, y: 226, box: [66, 294, 214, 298] },
+  estante: { x: 316, y: 226, box: [44, 320, 214, 298] },
+  planta: { x: 258, y: 240, box: FLOOR },
+  mesa: { x: 292, y: 290, box: [40, 320, 222, 298] },
+  luz: { x: 36, y: 207, box: FLOOR },
+  quadro: { x: 246, y: 76, box: [40, 320, 36, 160] },
+};
+/** A luminária pendente só anda na horizontal, presa ao teto. */
+export const PENDANT_BOX: HomeSpot['box'] = [24, 336, 0, 0];
+
+export type Pos = [number, number];
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/** Prende um deslocamento à área do móvel. */
+export function clampPos(slot: string, d: Pos, pendant = false): Pos {
+  const s = HOME_SPOTS[slot];
+  if (!s) return [0, 0];
+  const [x0, x1, y0, y1] = pendant ? PENDANT_BOX : s.box;
+  const bx = pendant ? 180 : s.x;
+  const by = pendant ? 0 : s.y;
+  return [Math.round(clamp(bx + d[0], x0, x1) - bx), pendant ? 0 : Math.round(clamp(by + d[1], y0, y1) - by)];
+}
+
+/** Valida posições salvas: só móveis conhecidos, números finitos e dentro da área. */
+export function cleanHomePos(raw: unknown): Record<string, Pos> {
+  const out: Record<string, Pos> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const slot of Object.keys(HOME_SPOTS)) {
+    const v = (raw as Record<string, unknown>)[slot];
+    if (Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n))) {
+      out[slot] = clampPos(slot, v as Pos, false);
+    }
+  }
+  return out;
+}

@@ -20,6 +20,14 @@ const FLOORS: { id: FloorId; label: string }[] = [
   { id: 'madeira', label: 'Madeira' },
 ];
 
+const PET_HOME: Record<CompanionId, string> = {
+  cachorro: 'Um parque ao ar livre, com gramado e banco.',
+  tatu: 'Uma toca no chão da floresta de árvores altas.',
+  andorinha: 'Os galhos de uma árvore grande.',
+  preguica: 'Um galho de árvore, com o rio ao fundo.',
+  gato: 'A janela de um prédio na cidade.',
+};
+
 const MODES: { id: PetMode; label: string }[] = [
   { id: 'idle', label: 'Parado' },
   { id: 'happy', label: 'Feliz' },
@@ -27,7 +35,7 @@ const MODES: { id: PetMode; label: string }[] = [
   { id: 'sleep', label: 'Dormir' },
 ];
 
-export function MyCompanion({ reduce, onHouse, onGame }: { reduce: boolean; onHouse: () => void; onGame: (g: GameId) => void }) {
+export function MyCompanion({ reduce, onPetHome, onGame }: { reduce: boolean; onPetHome: () => void; onGame: (g: GameId) => void }) {
   const s = useStore();
   const now = useNow();
   const [mode, setMode] = useState<PetMode>('idle');
@@ -73,16 +81,16 @@ export function MyCompanion({ reduce, onHouse, onGame }: { reduce: boolean; onHo
         </div>
         {reduce && <p class="small muted center mt">Animações reduzidas estão ligadas.</p>}
 
-        <button type="button" class="card house-card mt has-star" onClick={() => (markSeen('casa'), onHouse())}>
+        <button type="button" class="card house-card mt has-star" onClick={() => (markSeen('toca'), onPetHome())}>
           <span class="diary-card__face" aria-hidden="true">
             <Icon name="home" />
           </span>
           <span class="grow">
-            <strong>Casinha de {info.name}</strong>
-            <span class="muted small block">Entre e decore com tapete, cama, quadros e plantas.</span>
+            <strong>Casa de {info.name}</strong>
+            <span class="muted small block">{PET_HOME[s.companion!]}</span>
           </span>
           <Icon name="play" size={18} />
-          <NewStar id="casa" label="Novidade: casinha para decorar" />
+          <NewStar id="toca" label="Novidade: conheça a casa do companheiro" />
         </button>
 
         <h2 class="section-title mt">

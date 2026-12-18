@@ -36,9 +36,10 @@ interface Props {
   onGo: (t: Tab) => void;
   onTalk: () => void;
   onMission: (id: string) => void;
+  onHouse: () => void;
 }
 
-export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTalk, onMission }: Props) {
+export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTalk, onMission, onHouse }: Props) {
   const s = useStore();
   const now = useNow();
   const visible = usePageVisible();
@@ -301,6 +302,18 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
             </button>
           </div>
         </section>
+
+        <button type="button" class="card house-card has-star" onClick={() => (markSeen('minhacasa'), onHouse())}>
+          <span class="diary-card__face" aria-hidden="true">
+            <Icon name="home" />
+          </span>
+          <span class="grow">
+            <strong>Minha casa</strong>
+            <span class="muted small block">Arrume os móveis do seu jeito e receba a visita dos companheiros.</span>
+          </span>
+          <Icon name="play" size={18} />
+          <NewStar id="minhacasa" label="Novidade: sua casa, com visitas" />
+        </button>
 
         <section class="section">
           <h2 class="section-title">

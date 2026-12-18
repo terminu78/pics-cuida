@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Ref } from 'preact';
 import type { CompanionId } from '../../types';
 import { useStore } from '../../hooks/useStore';
 import { getPeriod, useNow } from '../../hooks/useEnvironment';
 import { hourOf, skyAt } from '../../components/sky';
-import { HOUSE, hasItem, homeLook } from '../../data/house';
-import { buyHomeItem, placeHomeItem } from '../../services/progress';
+import { HOME_SPOTS, HOUSE, clampPos, hasItem, homeLook, type Pos } from '../../data/house';
+import { COMPANION_IDS, getCompanion } from '../../data/companions';
+import { dayIndex } from '../../data/curiosities';
+import { buyHomeItem, moveHomeItem, placeHomeItem } from '../../services/progress';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
 import './house.css';
@@ -91,11 +94,11 @@ function Picture({ v }: { v: string }) {
   );
 }
 
+/** Corpo da luminária (o brilho noturno é desenhado à parte, por cima da sombra da noite). */
 function Light({ v, night }: { v: string; night: boolean }) {
   if (v === 'abajur')
     return (
       <g>
-        {night && <circle cx="36" cy="160" r="60" fill="url(#house-glow)" />}
         <rect x="34" y="166" width="4" height="40" fill="#8E6440" />
         <ellipse cx="36" cy="207" rx="12" ry="3" fill="#8E6440" />
         <path d="M22 168 L28 146 H44 L50 168Z" fill={night ? '#F6D58E' : '#EAD9A8'} />
@@ -104,7 +107,6 @@ function Light({ v, night }: { v: string; night: boolean }) {
   if (v === 'pendente')
     return (
       <g>
-        {night && <circle cx="180" cy="70" r="80" fill="url(#house-glow)" />}
         <path d="M180 0 V52" stroke="#5F6B74" stroke-width="1.5" />
         <path d="M164 66 Q164 50 180 50 Q196 50 196 66Z" fill="#54758D" />
         <ellipse cx="180" cy="66" rx="6" ry="3" fill={night ? '#FFF1C2' : '#EAE5D9'} />
@@ -157,9 +159,77 @@ function Art({ slot, v }: { slot: string; v: string }) {
   return <image href={`${import.meta.env.BASE_URL}house/${a.file}.webp`} x={a.x - a.w / 2} y={a.y - h} width={a.w} height={h} />;
 }
 
-function Room({ look, night, sky }: { look: Record<string, string>; night: boolean; sky: { top: string; bottom: string } }) {
+
+/** Desenho de cada móvel do chão (coordenadas originais; o deslocamento vem de fora). */
+function Piece({ slot, v, night }: { slot: string; v: string; night: boolean }) {
+  switch (slot) {
+    case 'cama':
+      return <Bed v={v} />;
+    case 'tapete':
+      return <Rug v={v} />;
+    case 'quadro':
+      return <Picture v={v} />;
+    case 'luz':
+      return <Light v={v} night={night} />;
+    case 'planta':
+      // a planta foi desenhada no canto; o ponto padrão dela fica entre o sofá e a estante
+      return (
+        <g transform="translate(-76 0)">
+          <Plant v={v} />
+        </g>
+      );
+    default:
+      return <Art slot={slot} v={v} />;
+  }
+}
+
+const isEmpty = (slot: string, v: string) => slot === 'parede' || v === 'nenhum' || (slot === 'tapete' && v === 'nenhum');
+
+interface RoomProps {
+  look: Record<string, string>;
+  pos: Record<string, Pos>;
+  night: boolean;
+  sky: { top: string; bottom: string };
+  arranging?: boolean;
+  selected?: string | null;
+  onGrab?: (slot: string, e: PointerEvent) => void;
+  svgRef?: Ref<SVGSVGElement>;
+}
+
+/** Ponto de apoio atual de um móvel (para o companheiro, a seleção e a ordem de desenho). */
+function spotOf(slot: string, look: Record<string, string>, pos: Record<string, Pos>): Pos {
+  const pendant = slot === 'luz' && look.luz === 'pendente';
+  const d = clampPos(slot, pos[slot] ?? [0, 0], pendant);
+  const s = HOME_SPOTS[slot];
+  return pendant ? [180 + d[0], 66] : [s.x + d[0], s.y + d[1]];
+}
+
+function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: RoomProps) {
+  const offset = (slot: string) => clampPos(slot, pos[slot] ?? [0, 0], slot === 'luz' && look.luz === 'pendente');
+  const item = (slot: string) => {
+    const v = look[slot];
+    if (isEmpty(slot, v)) return null;
+    const [dx, dy] = offset(slot);
+    return (
+      <g
+        key={slot}
+        transform={`translate(${dx} ${dy})`}
+        class={arranging ? 'house__piece is-movable' : 'house__piece'}
+        onPointerDown={arranging ? (e) => onGrab?.(slot, e as unknown as PointerEvent) : undefined}
+      >
+        <Piece slot={slot} v={v} night={night} />
+      </g>
+    );
+  };
+  // móveis de chão: quem está mais à frente (base mais baixa) é desenhado por último
+  const floorOrder = Object.keys(HOME_SPOTS)
+    .filter((k) => !HOME_SPOTS[k].flat && k !== 'quadro' && !(k === 'luz' && look.luz === 'pendente'))
+    .sort((a, b) => spotOf(a, look, pos)[1] - spotOf(b, look, pos)[1]);
+  const lamp = spotOf('luz', look, pos);
+  const sel = selected && !isEmpty(selected, look[selected]) ? spotOf(selected, look, pos) : null;
+
   return (
-    <svg class="house__svg" viewBox="0 0 360 300" aria-hidden="true">
+    <svg ref={svgRef} class={`house__svg ${arranging ? 'is-arranging' : ''}`} viewBox="0 0 360 300" aria-hidden="true">
       <defs>
         <linearGradient id="house-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color={sky.top} />
@@ -189,34 +259,82 @@ function Room({ look, night, sky }: { look: Record<string, string>; night: boole
         <path key={i} d={`M${x} ${i < 4 ? 210 : 232} v22`} stroke="#A97C52" stroke-width="1.2" />
       ))}
       <rect y="204" width="360" height="7" fill="#F7F7F3" opacity="0.75" />
-      <Picture v={look.quadro} />
-      <Art slot="estante" v={look.estante} />
-      <Art slot="sofa" v={look.sofa} />
-      <Rug v={look.tapete} />
-      {/* planta entre o sofá e a estante */}
-      <g transform="translate(-76 0)">
-        <Plant v={look.planta} />
-      </g>
-      <Art slot="mesa" v={look.mesa} />
-      <Bed v={look.cama} />
-      {night && <rect width="360" height="300" fill="#14202c" opacity="0.32" />}
+      {item('quadro')}
+      {item('tapete')}
+      {floorOrder.map(item)}
+      {night && <rect width="360" height="300" fill="#14202c" opacity="0.32" pointer-events="none" />}
       {/* a luz vem depois da sombra da noite, para o brilho aparecer */}
-      <Light v={look.luz} night={night} />
+      {night && look.luz === 'abajur' && <circle cx={lamp[0]} cy={lamp[1] - 47} r="60" fill="url(#house-glow)" pointer-events="none" />}
+      {look.luz === 'pendente' && (
+        <>
+          {night && <circle cx={lamp[0]} cy="70" r="80" fill="url(#house-glow)" pointer-events="none" />}
+          {item('luz')}
+        </>
+      )}
+      {arranging && sel && (
+        <ellipse class="house__sel" cx={sel[0]} cy={sel[1]} rx="24" ry="7" fill="none" stroke="#F7F7F3" stroke-width="2.5" stroke-dasharray="5 4" pointer-events="none" />
+      )}
     </svg>
   );
 }
 
-/* ---------- tela da casinha ---------- */
+/* ---------- tela de Minha casa ---------- */
+const STEP = 8;
+const pct = (x: number, y: number) => ({ left: `${(Math.min(332, Math.max(28, x)) / 360) * 100}%`, bottom: `${((300 - y) / 300) * 100}%` });
+
 export function House({ onClose }: { onClose: () => void }) {
   const s = useStore();
   const now = useNow();
   const night = getPeriod(now, s.nightStart) === 'noite';
   const p = skyAt(hourOf(now));
+  const [panel, setPanel] = useState<'decorar' | 'arrumar'>('decorar');
   const [tab, setTab] = useState(HOUSE[0].id);
   const [preview, setPreview] = useState<string | null>(null);
   const look = { ...homeLook(s.home), ...(preview ? { [tab]: preview } : {}) };
 
-  // largura da sala para escalar o companheiro junto com o desenho
+  // arrumar: posição em arraste fica só na tela; ao soltar, é salva
+  const [selected, setSelected] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ slot: string; d: Pos } | null>(null);
+  const pos = drag ? { ...s.homePos, [drag.slot]: drag.d } : s.homePos;
+  const svg = useRef<SVGSVGElement>(null);
+  const grab = useRef<{ slot: string; x: number; y: number; d: Pos } | null>(null);
+  const placed = Object.keys(HOME_SPOTS).filter((k) => !isEmpty(k, look[k]));
+
+  const toSvg = (e: PointerEvent): Pos | null => {
+    const m = svg.current?.getScreenCTM();
+    if (!m) return null;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return [pt.x, pt.y];
+  };
+  const pendant = (slot: string) => slot === 'luz' && look.luz === 'pendente';
+  const onGrab = (slot: string, e: PointerEvent) => {
+    const at = toSvg(e);
+    if (!at) return;
+    e.preventDefault();
+    setSelected(slot);
+    const d = clampPos(slot, s.homePos[slot] ?? [0, 0], pendant(slot));
+    grab.current = { slot, x: at[0], y: at[1], d };
+    svg.current?.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    const g = grab.current;
+    if (!g) return;
+    const at = toSvg(e);
+    if (!at) return;
+    setDrag({ slot: g.slot, d: clampPos(g.slot, [g.d[0] + at[0] - g.x, g.d[1] + at[1] - g.y], pendant(g.slot)) });
+  };
+  const onUp = () => {
+    if (drag) moveHomeItem(drag.slot, drag.d);
+    grab.current = null;
+    setDrag(null);
+  };
+  const nudge = (dx: number, dy: number) => {
+    if (!selected) return;
+    const d = s.homePos[selected] ?? [0, 0];
+    moveHomeItem(selected, clampPos(selected, [d[0] + dx, d[1] + dy], pendant(selected)));
+  };
+
+  // largura da sala para escalar os companheiros junto com o desenho
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(360);
   useEffect(() => {
@@ -228,82 +346,169 @@ export function House({ onClose }: { onClose: () => void }) {
   }, []);
   const u = w / 360;
 
+  // visitas: um amigo diferente por dia (dá para chamar outro); à noite cada um volta para casa
+  const friends = COMPANION_IDS.filter((c) => c !== s.companion);
+  const [visit, setVisit] = useState(dayIndex(now) % friends.length);
+  const guest = friends[visit % friends.length];
+  const guestInfo = getCompanion(guest);
+  const [hello, setHello] = useState(1);
+  // a fala da visita aparece embaixo da sala (o balão ficaria cortado na borda)
+  const greet = `${guestInfo.name}: "${hello === 1 ? 'Oi! Vim te visitar.' : guestInfo.lines[hello % guestInfo.lines.length]}"`;
+
   const slot = HOUSE.find((x) => x.id === tab)!;
-  const asleep = night;
-  // acordado fica no tapete; à noite dorme na cama
-  const petStyle = asleep ? { left: `${(110 / 360) * 100}%`, bottom: `${((300 - 258) / 300) * 100}%` } : { left: `${(214 / 360) * 100}%`, bottom: `${((300 - 266) / 300) * 100}%` };
+  const rug = spotOf('tapete', look, pos);
+  const bed = spotOf('cama', look, pos);
+  // acordado fica no tapete (com a visita ao lado); à noite dorme na cama
+  const petAt = night ? pct(bed[0], bed[1] - 8) : pct(rug[0] - 34, rug[1] + 4);
+  const guestAt = pct(rug[0] + 46, rug[1] + 6);
 
   return (
     <div class="checkin house">
       <header class="mission__top">
-        <button type="button" class="icon-btn" onClick={onClose} aria-label="Sair da casinha">
+        <button type="button" class="icon-btn" onClick={onClose} aria-label="Sair de Minha casa">
           <Icon name="back" />
         </button>
-        <span class="small muted">Casinha</span>
+        <span class="small muted">Minha casa</span>
         <span class="coins coins--sm">
           <Icon name="coin" size={18} /> <strong>{s.coins}</strong>
         </span>
       </header>
 
-      <div class="house__room" ref={box}>
-        <Room look={look} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} />
-        <div class="house__pet" style={petStyle}>
-          <Companion id={s.companion as CompanionId} height={Math.round(92 * u)} mode={asleep ? 'sleep' : 'idle'} wear={s.wearing} />
+      <div class="house__room" ref={box} onPointerMove={onMove as never} onPointerUp={onUp} onPointerCancel={onUp}>
+        <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} />
+        <div class={`house__pet ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={petAt}>
+          <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} />
         </div>
+        {!night && (
+          <div key={guest} class={`house__pet house__guest ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={guestAt}>
+            <Companion id={guest} height={Math.round(74 * u)} talk={false} onTap={() => setHello((n) => n + 1)} />
+          </div>
+        )}
       </div>
 
+      <p class="small muted center" aria-live="polite">
+        {night ? `${guestInfo.name} já voltou para casa. Amanhã tem mais visita!` : greet}{' '}
+        {!night && friends.length > 1 && (
+          <button type="button" class="link-btn" onClick={() => (setVisit((v) => v + 1), setHello(1))}>
+            Chamar outro amigo
+          </button>
+        )}
+      </p>
+
       <section class="house__panel">
-        <h2 class="section-title">Decorar</h2>
-        <div class="chips-scroll" role="tablist" aria-label="Lugares da casa">
-          {HOUSE.map((x) => (
+        <div class="segmented" role="radiogroup" aria-label="O que fazer na casa">
+          {(
+            [
+              ['decorar', 'Decorar'],
+              ['arrumar', 'Arrumar móveis'],
+            ] as const
+          ).map(([id, label]) => (
             <button
-              key={x.id}
+              key={id}
               type="button"
-              role="tab"
-              aria-selected={tab === x.id}
-              class={`filter ${tab === x.id ? 'is-on' : ''}`}
-              onClick={() => (setTab(x.id), setPreview(null))}
+              role="radio"
+              aria-checked={panel === id}
+              class={panel === id ? 'is-on' : ''}
+              onClick={() => (setPanel(id), setPreview(null), id === 'arrumar' && setSelected((x) => (x && placed.includes(x) ? x : placed[0] ?? null)))}
             >
-              {x.name}
+              {label}
             </button>
           ))}
         </div>
-        <div class="house__opts">
-          {slot.options.map((o) => {
-            const mine = hasItem(s.homeOwned, slot.id, o.id);
-            const using = homeLook(s.home)[slot.id] === o.id;
-            const looking = preview === o.id;
-            return (
-              <div key={o.id} class={`card house__opt ${using ? 'is-on' : ''} ${looking ? 'is-preview' : ''}`}>
-                <strong>{o.name}</strong>
-                {using ? (
-                  <span class="small muted">
-                    <Icon name="check" size={16} /> Na casa
-                  </span>
-                ) : mine ? (
-                  <button type="button" class="btn btn--sm" onClick={() => (placeHomeItem(slot.id, o.id), setPreview(null))}>
-                    Usar
+
+        {panel === 'arrumar' ? (
+          placed.length === 0 ? (
+            <p class="small muted">Ainda não há móveis para mudar de lugar. Compre algum em "Decorar".</p>
+          ) : (
+            <>
+              <p class="small muted">Arraste o móvel na casa ou escolha abaixo e use as setas.</p>
+              <div class="chips-scroll" role="radiogroup" aria-label="Móvel para mudar de lugar">
+                {placed.map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={selected === k} class={`filter ${selected === k ? 'is-on' : ''}`} onClick={() => setSelected(k)}>
+                    {HOUSE.find((x) => x.id === k)?.name}
                   </button>
-                ) : looking ? (
-                  s.coins >= o.price ? (
-                    <button type="button" class="btn btn--sm" onClick={() => buyHomeItem(slot.id, o.id) && setPreview(null)}>
-                      Comprar por {o.price}
-                    </button>
-                  ) : (
-                    <span class="small muted">
-                      <Icon name="coin" size={16} /> {o.price} · faltam {o.price - s.coins}
-                    </span>
-                  )
-                ) : (
-                  <button type="button" class="btn btn--sm btn--ghost" onClick={() => setPreview(o.id)}>
-                    Ver na casa · {o.price}
-                  </button>
-                )}
+                ))}
               </div>
-            );
-          })}
-        </div>
-        <p class="small muted mt">Toque em "Ver na casa" para experimentar antes de comprar. O que você compra fica para sempre.</p>
+              {selected && (
+                <div class="house__pad">
+                  <span />
+                  <button type="button" class="icon-btn" aria-label="Mover para cima" disabled={pendant(selected)} onClick={() => nudge(0, -STEP)}>
+                    <span class="rot-90"><Icon name="back" /></span>
+                  </button>
+                  <span />
+                  <button type="button" class="icon-btn" aria-label="Mover para a esquerda" onClick={() => nudge(-STEP, 0)}>
+                    <Icon name="back" />
+                  </button>
+                  <button type="button" class="btn btn--sm btn--ghost" onClick={() => moveHomeItem(selected, [0, 0])}>
+                    Lugar original
+                  </button>
+                  <button type="button" class="icon-btn" aria-label="Mover para a direita" onClick={() => nudge(STEP, 0)}>
+                    <span class="rot-180"><Icon name="back" /></span>
+                  </button>
+                  <span />
+                  <button type="button" class="icon-btn" aria-label="Mover para baixo" disabled={pendant(selected)} onClick={() => nudge(0, STEP)}>
+                    <span class="rot-270"><Icon name="back" /></span>
+                  </button>
+                  <span />
+                </div>
+              )}
+            </>
+          )
+        ) : (
+          <>
+            <div class="chips-scroll" role="tablist" aria-label="Lugares da casa">
+              {HOUSE.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === x.id}
+                  class={`filter ${tab === x.id ? 'is-on' : ''}`}
+                  onClick={() => (setTab(x.id), setPreview(null))}
+                >
+                  {x.name}
+                </button>
+              ))}
+            </div>
+            <div class="house__opts">
+              {slot.options.map((o) => {
+                const mine = hasItem(s.homeOwned, slot.id, o.id);
+                const using = homeLook(s.home)[slot.id] === o.id;
+                const looking = preview === o.id;
+                return (
+                  <div key={o.id} class={`card house__opt ${using ? 'is-on' : ''} ${looking ? 'is-preview' : ''}`}>
+                    <strong>{o.name}</strong>
+                    {using ? (
+                      <span class="small muted">
+                        <Icon name="check" size={16} /> Na casa
+                      </span>
+                    ) : mine ? (
+                      <button type="button" class="btn btn--sm" onClick={() => (placeHomeItem(slot.id, o.id), setPreview(null))}>
+                        Usar
+                      </button>
+                    ) : looking ? (
+                      s.coins >= o.price ? (
+                        <button type="button" class="btn btn--sm" onClick={() => buyHomeItem(slot.id, o.id) && setPreview(null)}>
+                          Comprar por {o.price}
+                        </button>
+                      ) : (
+                        <span class="small muted">
+                          <Icon name="coin" size={16} /> {o.price} · faltam {o.price - s.coins}
+                        </span>
+                      )
+                    ) : (
+                      <button type="button" class="btn btn--sm btn--ghost" onClick={() => setPreview(o.id)}>
+                        Ver na casa · {o.price}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p class="small muted">Toque em "Ver na casa" para experimentar antes de comprar. O que você compra fica para sempre.</p>
+          </>
+        )}
+        <p class="small muted house__soon">Em breve: amigos e família também vão poder visitar a sua casa.</p>
       </section>
     </div>
   );

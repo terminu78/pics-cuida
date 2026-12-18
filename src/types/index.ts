@@ -87,6 +87,8 @@ export interface AppState {
   /** Casinha: itens comprados ("lugar:opção") e o que está em cada lugar. */
   homeOwned: string[];
   home: Record<string, string>;
+  /** Minha casa: deslocamento de cada móvel arrastado pela pessoa. */
+  homePos: Record<string, [number, number]>;
   /** Partidas de minijogo premiadas hoje (as moedas têm limite diário). */
   gamesToday: number;
 }

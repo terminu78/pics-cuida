@@ -18,3 +18,19 @@
 .house__opt.is-preview { border-color: #f2c14e; }
 .coins--sm { margin: 0; font-size: 0.95rem; }
 .coins--sm strong { font-size: 1rem; }
+.house__svg.is-arranging { touch-action: none; }
+.house__piece.is-movable { cursor: grab; }
+.house__svg.is-arranging:active .house__piece.is-movable { cursor: grabbing; }
+.house__sel { animation: house-sel 1.4s ease-in-out infinite; }
+@keyframes house-sel { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .house__sel { animation: none; } }
+.house__pet.is-ghost { opacity: 0.35; pointer-events: none; transition: opacity 0.2s; }
+.house__guest { z-index: 2; }
+.house__pad { display: grid; grid-template-columns: 48px auto 48px; gap: 6px; justify-content: center; align-items: center; }
+.house__pad .icon-btn:disabled { opacity: 0.3; }
+.rot-90, .rot-180, .rot-270 { display: inline-flex; }
+.rot-90 { rotate: 90deg; }
+.rot-180 { rotate: 180deg; }
+.rot-270 { rotate: 270deg; }
+.house__soon { border-top: 1px dashed var(--line, #d8d2c4); padding-top: 10px; }
+.link-btn { background: none; border: 0; padding: 4px 2px; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
