@@ -225,6 +225,18 @@ function burst(type: BiquadFilterType, freq: number, dur: number, vol: number) {
   src.stop(t + dur + 0.05);
 }
 
+/** Minha casa: objeto caindo pela janela ("fuuu…" descendo e um "ploft" abafado lá fora). */
+export function fallOut() {
+  if (!on()) return;
+  tone(880, 0, 0.6, 0.07, 'sine', 200);
+  const c = audio();
+  if (!c) return;
+  setTimeout(() => {
+    burst('lowpass', 420, 0.35, 0.22);
+    tone(130, 0, 0.22, 0.12, 'sine', 60);
+  }, 650);
+}
+
 export type Poke = 'bola' | 'folhas' | 'agua' | 'piu' | 'flor';
 /** Detalhes das casas dos companheiros: sons curtinhos e baixos ao tocar. */
 export function poke(kind: Poke) {

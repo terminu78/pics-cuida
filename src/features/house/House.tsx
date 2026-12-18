@@ -8,6 +8,7 @@ import { HOME_SPOTS, HOUSE, ROOM_VIEW, clampPos, hasItem, homeLook, inWindow, on
 import { COMPANION_IDS, getCompanion } from '../../data/companions';
 import { dayIndex } from '../../data/curiosities';
 import { buyHomeItem, dropOutWindow, moveHomeItem, placeHomeItem } from '../../services/progress';
+import { fallOut } from '../../services/sound';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
 import './house.css';
@@ -15,6 +16,8 @@ import './house.css';
 /* ---------- desenhos dos móveis (sala em viewBox 360×300) ---------- */
 /** Parede da arte (sem a janela com cortinas), em coordenadas da sala 360×300. */
 const WALL_PAINT = 'M-86.5 0 H446.8 V278 L357.9 222 H25.8 L-86.5 278 Z M158 52 V199 H345 V52 Z';
+/** Meio da janela: para onde o objeto voa antes de cair lá fora. */
+const WIN_MID: Pos = [251, 150];
 const WALL: Record<string, string> = { creme: '#EFE6D2', salvia: '#CBD8C4', ceu: '#D3E3EC', listras: '#EFE6D2' };
 
 function Bed({ v }: { v: string }) {
@@ -201,6 +204,14 @@ interface RoomProps {
   selected?: string | null;
   onGrab?: (slot: string, e: PointerEvent) => void;
   svgRef?: Ref<SVGSVGElement>;
+  /** Objeto caindo pela janela (só a animação; ele já saiu da casa). */
+  falling?: Falling | null;
+}
+interface Falling {
+  slot: string;
+  v: string;
+  at: Pos;
+  key: number;
 }
 
 /** Ponto de apoio atual de um móvel (para o companheiro, a seleção e a ordem de desenho). */
@@ -211,7 +222,7 @@ function spotOf(slot: string, look: Record<string, string>, pos: Record<string, 
   return pendant ? [180 + d[0], 66] : [s.x + d[0], s.y + d[1]];
 }
 
-function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: RoomProps) {
+function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef, falling }: RoomProps) {
   const offset = (slot: string) => clampPos(slot, pos[slot] ?? [0, 0], slot === 'luz' && look.luz === 'pendente');
   const item = (slot: string) => {
     const v = look[slot];
@@ -268,6 +279,24 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
           {night && <circle cx={lamp[0]} cy="70" r="80" fill="url(#house-glow)" pointer-events="none" />}
           {item('luz')}
         </>
+      )}
+      {falling && (
+        <g
+          key={falling.key}
+          class="house__fall"
+          style={{ '--fx': `${WIN_MID[0] - falling.at[0]}px`, '--fy': `${WIN_MID[1] - falling.at[1]}px` }}
+          pointer-events="none"
+        >
+          <g transform={`translate(${falling.at[0] - HOME_SPOTS[falling.slot].x} ${falling.at[1] - HOME_SPOTS[falling.slot].y})`}>
+            {falling.slot === 'quadro' ? (
+              <g transform="translate(-162 16)">
+                <Picture v={falling.v} />
+              </g>
+            ) : (
+              <Piece slot={falling.slot} v={falling.v} night={night} />
+            )}
+          </g>
+        </g>
       )}
       {arranging && sel && (
         <ellipse class="house__sel" cx={sel[0]} cy={sel[1]} rx="30" ry="9" fill="none" stroke="#F2C14E" stroke-width="3" stroke-dasharray="5 4" pointer-events="none" />
@@ -336,14 +365,24 @@ export function House({ onClose }: { onClose: () => void }) {
     setDrag({ slot: g.slot, d: clampPos(g.slot, [g.d[0] + at[0] - g.x, g.d[1] + at[1] - g.y], pendant(g.slot)) });
   };
   /** Solto na janela: cai lá fora e sai da casa (volta com "Usar" em Decorar). */
-  const fall = (slot: string) => {
+  const [falling, setFalling] = useState<Falling | null>(null);
+  const fallTimer = useRef(0);
+  useEffect(() => () => clearTimeout(fallTimer.current), []);
+  const fall = (slot: string, at: Pos) => {
     const name = HOUSE.find((x) => x.id === slot)?.name ?? 'O móvel';
+    const v = look[slot];
     const out = dropOutWindow(slot);
+    if (out) {
+      fallOut();
+      setFalling({ slot, v, at, key: Date.now() });
+      clearTimeout(fallTimer.current);
+      fallTimer.current = window.setTimeout(() => setFalling(null), 1300);
+    }
     setNote(out ? `Ops! ${name} caiu pela janela. Para trazer de volta, vá em Decorar e toque em Usar.` : `${name} não passa pela janela e voltou para o lugar.`);
     if (out) setSelected(placed.find((k) => k !== slot) ?? null);
   };
   const dropAt = (slot: string, x: number, y: number) => {
-    if (!pendant(slot) && inWindow(x, y)) return fall(slot);
+    if (!pendant(slot) && inWindow(x, y)) return fall(slot, [x, y]);
     setNote('');
     const spot = HOME_SPOTS[slot];
     moveHomeItem(slot, pendant(slot) ? [x - 180, 0] : [x - spot.x, y - spot.y]);
@@ -360,7 +399,7 @@ export function House({ onClose }: { onClose: () => void }) {
   const onUp = (e: PointerEvent) => {
     const g = grab.current;
     if (g && drag) {
-      if (g.last && !pendant(g.slot) && inWindow(g.last[0], g.last[1])) fall(g.slot);
+      if (g.last && !pendant(g.slot) && inWindow(g.last[0], g.last[1])) fall(g.slot, g.last);
       else (moveHomeItem(drag.slot, drag.d), setNote(''));
     }
     const t = tap.current;
@@ -453,7 +492,7 @@ export function House({ onClose }: { onClose: () => void }) {
           onPointerUp={onUp as never}
           onPointerCancel={onCancel}
         >
-          <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} />
+          <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} falling={falling} />
           <div class={`house__pet ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={petAt}>
             <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} />
           </div>
