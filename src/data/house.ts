@@ -73,7 +73,7 @@ export const HOUSE: HouseSlot[] = [
     base: 'nenhum',
     options: [
       { id: 'nenhum', name: 'Sem planta', price: 0 },
-      { id: 'samambaia', name: 'Samambaia', price: 20 },
+      { id: 'samambaia', name: 'Planta no vaso', price: 20 },
       { id: 'costela', name: 'Costela-de-adão', price: 30 },
     ],
   },

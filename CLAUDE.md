@@ -45,7 +45,10 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 - `src/features/`:
   - `house/`: **Minha casa**, a casa do jogador.
     - Decorar com prévia antes de comprar.
-    - Fundo: `public/house/sala.webp`, arte da autora (1344×756) inteira, no viewBox "-86.5 0 533.3 300" (o trecho 0–360 é o recorte antigo, então posições salvas continuam valendo); no celular a sala desliza para os lados. Regras de lugar em `placeAt` (chão, parede, teto) e `inWindow` (cai pela janela e sai da casa). Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
+    - Fundo por período: `sala.webp` (manhã), `sala-tarde.webp` e `sala-noite.webp` (janela já desenhada com o céu de cada hora).
+    - Planta "Planta no vaso" (id `samambaia`) usa `public/house/planta.webp`. `BASE_SHIFT` desce desenhos antigos até o ponto de apoio no chão.
+    - Quando algo cai pela janela: animação `house__fall`, som `fallOut()` e o companheiro comenta.
+    - Fundo (manhã): `public/house/sala.webp`, arte da autora (1344×756) inteira, no viewBox "-86.5 0 533.3 300" (o trecho 0–360 é o recorte antigo, então posições salvas continuam valendo); no celular a sala desliza para os lados. Regras de lugar em `placeAt` (chão, parede, teto) e `inWindow` (cai pela janela e sai da casa). Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
     - "Arrumar móveis": toque no móvel e depois no lugar (ou arraste); as posições ficam em `homePos`, sempre presas à área.
     - Visita diária de um companheiro.
     - Visitas de **pessoas** ainda estão como "Em breve".
