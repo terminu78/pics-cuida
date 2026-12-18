@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon';
 import { Companion } from '../features/pet/Companion';
 import { CompanionPicker } from './CompanionPicker';
 import { NewStar } from '../components/NewStar';
+import { GAMES, type GameId } from '../features/games/Games';
+import { NatureIcon } from '../features/games/NatureIcon';
 import { markSeen } from '../hooks/useStore';
 import { ACCESSORIES, COINS, accessoryUrl } from '../data/accessories';
 import { buyAccessory, toggleWear } from '../services/progress';
@@ -25,7 +27,7 @@ const MODES: { id: PetMode; label: string }[] = [
   { id: 'sleep', label: 'Dormir' },
 ];
 
-export function MyCompanion({ reduce, onHouse }: { reduce: boolean; onHouse: () => void }) {
+export function MyCompanion({ reduce, onHouse, onGame }: { reduce: boolean; onHouse: () => void; onGame: (g: GameId) => void }) {
   const s = useStore();
   const now = useNow();
   const [mode, setMode] = useState<PetMode>('idle');
@@ -154,16 +156,23 @@ export function MyCompanion({ reduce, onHouse }: { reduce: boolean; onHouse: () 
         </section>
 
         <section class="section">
-          <h2 class="section-title">Minijogos</h2>
-          <div class="card list">
-            {['Encontre na paisagem', 'Colete folhas', 'Memória da natureza'].map((g) => (
-              <div key={g} class="list-row">
-                <span class="row-icon">
-                  <Icon name="sparkle" />
+          <h2 class="section-title">
+            Minijogos
+            <NewStar id="jogos" inline label="Novidade: minijogos" />
+          </h2>
+          <p class="small muted">Jogos calmos, sem tempo e sem perder. As 3 primeiras partidas do dia dão moedas.</p>
+          <div class="game-list mt">
+            {GAMES.map((g, k) => (
+              <button key={g.id} type="button" class="card game-row" onClick={() => (markSeen('jogos'), onGame(g.id))}>
+                <span class="diary-card__face" aria-hidden="true">
+                  <NatureIcon id={(['passaro', 'folha', 'flor'] as const)[k]} size={32} />
                 </span>
-                <span class="grow">{g}</span>
-                <span class="chip chip--soon">Em breve</span>
-              </div>
+                <span class="grow">
+                  <strong>{g.name}</strong>
+                  <span class="muted small block">{g.desc}</span>
+                </span>
+                <Icon name="play" size={18} />
+              </button>
             ))}
           </div>
         </section>

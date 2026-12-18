@@ -61,6 +61,8 @@ export function cleanWearing(list: string[], owned: string[]): string[] {
 }
 
 /** Moedas: ganhas com cuidado, nunca perdidas por ausência. */
-export const COINS = { task: 3, mission: 5, water: 2, level: 20 } as const;
+export const COINS = { task: 3, mission: 5, water: 2, level: 20, game: 3 } as const;
+/** Partidas de minijogo que dão moedas por dia (depois, joga-se pela diversão). */
+export const GAME_REWARDS_PER_DAY = 3;
 
 export const canBuy = (s: AppState, a: Accessory) => !s.owned.includes(a.id) && s.coins >= a.price;

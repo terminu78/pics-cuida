@@ -1,5 +1,5 @@
 import { DAILY_TASKS, levelOf } from '../data/activities';
-import { COINS, getAccessory } from '../data/accessories';
+import { COINS, GAME_REWARDS_PER_DAY, getAccessory } from '../data/accessories';
 import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
@@ -108,4 +108,14 @@ export function placeHomeItem(slot: string, opt: string) {
   const s = getState();
   if (!hasItem(s.homeOwned, slot, opt)) return;
   setState({ home: { ...s.home, [slot]: opt } });
+}
+
+/** Fim de um minijogo: moedas nas primeiras partidas do dia. Devolve quantas moedas deu. */
+export function finishGame(): number {
+  rollDay();
+  const s = getState();
+  if (s.gamesToday >= GAME_REWARDS_PER_DAY) return 0;
+  setState({ gamesToday: s.gamesToday + 1, coins: s.coins + COINS.game });
+  chime();
+  return COINS.game;
 }

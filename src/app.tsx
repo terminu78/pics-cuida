@@ -21,11 +21,12 @@ import { Diary } from './features/diary/Diary';
 import { Reminder } from './features/reminders/Reminder';
 import { Tour, TOUR_DONE, tourTarget } from './features/tour/Tour';
 import { House } from './features/house/House';
+import { GAMES, Game, type GameId } from './features/games/Games';
 import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
 /** Camadas de tela cheia: atividades, conversa e missões ("m:<id>"). */
-export type OverlayId = ActivityId | 'conversa' | 'diario' | 'casa' | `m:${string}`;
+export type OverlayId = ActivityId | 'conversa' | 'diario' | 'casa' | `m:${string}` | `g:${GameId}`;
 
 export function App() {
   const s = useStore();
@@ -82,6 +83,7 @@ export function App() {
   // da conversa para a missão: troca a camada sem empilhar outro "voltar"
   const startMission = (id: string) => swapActivity(`m:${id}`);
   const missionId = activity?.startsWith('m:') ? activity.slice(2) : null;
+  const gameId = activity?.startsWith('g:') && GAMES.some((g) => `g:${g.id}` === activity) ? (activity.slice(2) as GameId) : null;
 
   const finish = (id: ActivityId) => {
     completeTask(id);
@@ -105,7 +107,7 @@ export function App() {
         ) : route === 'jornada' ? (
           <Journey onDiary={() => openActivity('diario')} />
         ) : route === 'companheiro' ? (
-          <MyCompanion reduce={reduce} onHouse={() => openActivity('casa')} />
+          <MyCompanion reduce={reduce} onHouse={() => openActivity('casa')} onGame={(g) => openActivity(`g:${g}`)} />
         ) : (
           <Knowledge />
         )}
@@ -128,6 +130,11 @@ export function App() {
       {activity === 'conversa' && (
         <Overlay label="Conversa com o companheiro" onClose={closeActivity}>
           <CheckIn companion={s.companion} onClose={closeActivity} onStart={startMission} />
+        </Overlay>
+      )}
+      {gameId && (
+        <Overlay label={GAMES.find((g) => g.id === gameId)?.name ?? 'Minijogo'} onClose={closeActivity}>
+          <Game key={gameId} id={gameId} onClose={closeActivity} />
         </Overlay>
       )}
       {activity === 'casa' && (

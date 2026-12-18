@@ -34,7 +34,7 @@ export function replaceState(s: AppState) {
 /** Virou o dia: tarefas e missões do dia recomeçam. O XP já ganho nunca é retirado. */
 export function rollDay() {
   const t = todayKey();
-  if (state.day !== t) setState({ day: t, doneToday: [], missionsToday: [], suggested: null });
+  if (state.day !== t) setState({ day: t, doneToday: [], missionsToday: [], suggested: null, gamesToday: 0 });
 }
 
 export function useStore(): AppState {

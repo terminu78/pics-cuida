@@ -87,4 +87,6 @@ export interface AppState {
   /** Casinha: itens comprados ("lugar:opção") e o que está em cada lugar. */
   homeOwned: string[];
   home: Record<string, string>;
+  /** Partidas de minijogo premiadas hoje (as moedas têm limite diário). */
+  gamesToday: number;
 }

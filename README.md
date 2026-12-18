@@ -32,6 +32,7 @@
 - **Passeio guiado**: o companheiro leva a pessoa por cada aba, explica o que tem ali e destaca onde tocar (10 moedas no primeiro passeio; pode refazer nas configurações).
 - **Casinha para mobiliar**: parede, cama, tapete, quadro, luminária, planta e estante, comprados com moedas. Dá para ver na casa antes de comprar; à noite o companheiro dorme na cama.
 - **Chão do companheiro**: grama, calçada ou madeira.
+- **Minijogos calmos** (sem tempo e sem perder): Encontre na paisagem (com dica), Colete folhas e Memória da natureza. As 3 primeiras partidas do dia dão +3 moedas.
 - **Curiosidades com fonte**: o companheiro conta fatos sobre atividade física e cuidado com grande efeito (OMS, Cochrane, Lancet, BMJ e outros), no Início e às vezes ao ser tocado.
 
 ## Desempenho

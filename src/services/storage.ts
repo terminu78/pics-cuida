@@ -51,6 +51,7 @@ export const defaultState = (): AppState => ({
   tour: 0,
   homeOwned: [],
   home: {},
+  gamesToday: 0,
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -99,6 +100,7 @@ export function sanitize(raw: unknown): AppState {
     ambience: newCfg && (['off', 'vento', 'chuva', 'passaros'] as Ambience[]).includes(r.ambience as Ambience) ? (r.ambience as Ambience) : d.ambience,
     cfgV: 2,
     tour: isInt(r.tour, -1, 6) ? r.tour : 0,
+    gamesToday: isInt(r.gamesToday, 0, 100) ? r.gamesToday : 0,
     homeOwned: strList(r.homeOwned, 100).filter((x) => HOUSE_IDS.includes(x)),
     home: cleanHome(r.home, strList(r.homeOwned, 100)),
     floor: (['grama', 'calcada', 'madeira'] as FloorId[]).includes(r.floor as FloorId) ? (r.floor as FloorId) : 'grama',
