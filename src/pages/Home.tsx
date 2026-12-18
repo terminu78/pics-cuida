@@ -207,7 +207,7 @@ export function Home({ reduce, celebrate, onOpenSettings, onActivity, onGo, onTa
           <Logo size={30} />
           <button type="button" class="icon-btn has-star" onClick={onOpenSettings} aria-label="Configurações">
             <Icon name="gear" />
-            <NewStar id="config" label="Novidade: letras maiores nas configurações" />
+            <NewStar id="sons" label="Novidade: sons e lembretes nas configurações" />
           </button>
         </header>
         <div class={`home__hello ${darkSky ? 'on-dark' : ''}`}>

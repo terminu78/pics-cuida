@@ -18,6 +18,7 @@ import { EyeBreak } from './features/breathing/EyeBreak';
 import { CheckIn } from './features/checkin/CheckIn';
 import { MissionPlayer } from './features/missions/MissionPlayer';
 import { Diary } from './features/diary/Diary';
+import { Reminder } from './features/reminders/Reminder';
 import { markSeen } from './hooks/useStore';
 
 export type ActivityId = 'respirar' | 'olhos';
@@ -136,6 +137,8 @@ export function App() {
           <MissionPlayer key={missionId} id={missionId} companion={s.companion} onClose={closeActivity} onDone={() => setCelebrate(Date.now())} />
         </Overlay>
       )}
+
+      <Reminder busy={!!activity} onActivity={openActivity} onGo={go} />
 
       {update && !activity && (
         <div class="toast" role="status">

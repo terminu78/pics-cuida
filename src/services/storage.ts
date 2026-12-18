@@ -1,4 +1,4 @@
-import type { AppState, CompanionId, SceneId, ThemePref } from '../types';
+import type { Ambience, AppState, CompanionId, SceneId, ThemePref } from '../types';
 import { SCENES } from '../data/scenes';
 import { ACCESSORY_IDS, cleanWearing } from '../data/accessories';
 import { levelOf } from '../data/activities';
@@ -39,6 +39,12 @@ export const defaultState = (): AppState => ({
   bestLevel: 1,
   owned: [],
   wearing: [],
+  soundBell: true,
+  soundWin: true,
+  soundVoice: true,
+  ambience: 'vento',
+  reminders: false,
+  remindEvery: 45,
 });
 
 const isInt = (n: unknown, min: number, max: number): n is number =>
@@ -79,6 +85,12 @@ export function sanitize(raw: unknown): AppState {
     bestLevel: isInt(r.bestLevel, 1, 1_000_000) ? Math.max(r.bestLevel, 1) : levelOf(xp),
     owned,
     wearing: cleanWearing(strList(r.wearing, 10), owned),
+    soundBell: typeof r.soundBell === 'boolean' ? r.soundBell : d.soundBell,
+    soundWin: typeof r.soundWin === 'boolean' ? r.soundWin : d.soundWin,
+    soundVoice: typeof r.soundVoice === 'boolean' ? r.soundVoice : d.soundVoice,
+    ambience: (['off', 'vento', 'chuva', 'passaros'] as Ambience[]).includes(r.ambience as Ambience) ? (r.ambience as Ambience) : d.ambience,
+    reminders: typeof r.reminders === 'boolean' ? r.reminders : d.reminders,
+    remindEvery: [20, 30, 45, 60, 90].includes(r.remindEvery as number) ? (r.remindEvery as number) : d.remindEvery,
     scene: SCENES.some((x) => x.id === r.scene) ? (r.scene as SceneId) : 'montanha',
     wateredDay: typeof r.wateredDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wateredDay) ? r.wateredDay : '',
   };

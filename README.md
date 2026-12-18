@@ -27,6 +27,8 @@
 - **Regiões**: cenários do Início para escolher em Minha jornada (Montanha, Floresta no nível 3, Campo florido no nível 5).
 - **Diário de humor**: rostinho do humor e uma anotação opcional. Fica só no aparelho e pode ser protegido com senha (AES-GCM 256, chave derivada com PBKDF2-SHA-256, 400 mil iterações). A senha não é guardada nem recuperável; o diário tranca sozinho após 1 minuto em segundo plano.
 - **Moedas e acessórios** (arte autoral): flor no cabelo, cachecol listrado e chapéu de palha, posicionados em cada companheiro e pose. Moedas vêm de tarefas (+3), missões (+5, 1ª vez no dia), regar a planta (+2) e cada nível novo (+20); nunca somem por ausência.
+- **Sons** (opcionais, desligados por padrão): sino na respiração, som de conquista, vozes dos companheiros e ambiente da natureza (vento, chuva ou pássaros). Tudo sintetizado com Web Audio no aparelho: nenhum arquivo de áudio.
+- **Lembretes gentis** com o app aberto: água, pausa visual, respiração e alongamento, a cada 20–90 min de uso. Nunca na hora de descanso nem por cima de uma atividade. Sem notificações nem servidor.
 
 ## Desempenho
 - Preact (cerca de 4 KB) no lugar do React; JavaScript total de cerca de 21 KB comprimido.

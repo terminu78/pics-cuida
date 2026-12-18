@@ -3,6 +3,7 @@ import type { CompanionId, PetMode, Pose } from '../../types';
 import { getCompanion, poseSize, poseUrl } from '../../data/companions';
 import { accessoryUrl, anchorFor, getAccessory, wornArt } from '../../data/accessories';
 import { usePageVisible } from '../../hooks/useEnvironment';
+import { voice } from '../../services/sound';
 import './companion.css';
 
 const POSES: Pose[] = ['parado', 'piscar', 'feliz', 'dormindo'];
@@ -84,6 +85,7 @@ export function Companion({ id, mode = 'idle', height = 120, flip = false, walki
 
   const tap = () => {
     onTap?.();
+    voice(id);
     const n = Date.now();
     setReaction(n);
     later(() => setReaction((r) => (r === n ? 0 : r)), mode === 'sleep' ? 2600 : 1600);

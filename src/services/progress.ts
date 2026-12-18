@@ -4,6 +4,7 @@ import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
 import { todayKey } from './storage';
+import { chime } from './sound';
 
 /** Bônus de moedas ao chegar a um nível novo (só na primeira vez em cada nível). */
 function levelBonus() {
@@ -13,12 +14,13 @@ function levelBonus() {
 }
 
 /** Marca uma tarefa do dia como feita e soma o XP (uma vez por dia). */
-export function completeTask(id: string) {
+export function completeTask(id: string, quiet = false) {
   rollDay();
   const t = DAILY_TASKS.find((x) => x.id === id);
   const s = getState();
   if (!t || s.doneToday.includes(id)) return false;
   setState({ doneToday: [...s.doneToday, id], xp: s.xp + t.xp, coins: s.coins + COINS.task });
+  if (!quiet) chime();
   levelBonus();
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
@@ -49,7 +51,8 @@ export function completeMission(id: string): number {
     suggested: s.suggested === id ? null : s.suggested,
   });
   // movimento conta para a tarefa do dia "Caminhar ou alongar"
-  if (!['anxiety', 'stress'].includes(m.category)) completeTask('mover');
+  if (!['anxiety', 'stress'].includes(m.category)) completeTask('mover', true);
+  chime();
   levelBonus();
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));
@@ -74,6 +77,7 @@ export function buyAccessory(id: string): boolean {
   const s = getState();
   if (!a || s.owned.includes(id) || s.coins < a.price) return false;
   setState({ coins: s.coins - a.price, owned: [...s.owned, id] });
+  chime();
   toggleWear(id);
   return true;
 }

@@ -1,5 +1,7 @@
 import { useState } from 'preact/hooks';
-import type { ThemePref } from '../types';
+import type { Ambience, ThemePref } from '../types';
+import { bell, chime, softBell, voice } from '../services/sound';
+import { NewStar } from '../components/NewStar';
 import { freezeSaves, markSeen, setState, useStore } from '../hooks/useStore';
 import { useEffect } from 'preact/hooks';
 import { wipeAll } from '../services/storage';
@@ -51,7 +53,11 @@ function InstallCard() {
 export function Settings({ onBack }: { onBack: () => void }) {
   const s = useStore();
   const [hadStar] = useState(() => !s.seen.includes('config'));
-  useEffect(() => markSeen('config'), []);
+  useEffect(() => {
+    markSeen('config');
+    // a estrelinha de sons fica visível durante esta visita e some ao sair
+    return () => markSeen('sons');
+  }, []);
   const [confirm, setConfirm] = useState(false);
   const themes: { id: ThemePref; label: string }[] = [
     { id: 'auto', label: 'Automático' },
@@ -92,7 +98,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
             onChange={(v) => setState({ largeText: v })}
           />
           <Toggle label="Animações reduzidas" hint="Menos movimento na tela." checked={s.reduceMotion} onChange={(v) => setState({ reduceMotion: v })} />
-          <Toggle label="Sons" hint="Sons suaves nas atividades (em breve)." checked={s.sound} onChange={(v) => setState({ sound: v })} />
           <label class="list-row">
             <span class="grow">
               <strong>Hora de descanso</strong>
@@ -106,6 +111,56 @@ export function Settings({ onBack }: { onBack: () => void }) {
               ))}
             </select>
           </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">
+          Sons e lembretes
+          <NewStar id="sons" inline label="Novidade: sons e lembretes" />
+        </h2>
+        <div class="card list">
+          <Toggle label="Sons" hint="Sons suaves, gerados no próprio aparelho." checked={s.sound} onChange={(v) => (setState({ sound: v }), v && setTimeout(softBell, 50))} />
+          {s.sound && (
+            <>
+              <Toggle label="Sino na respiração" hint="Marca o inspirar e o expirar." checked={s.soundBell} onChange={(v) => (setState({ soundBell: v }), v && bell('in'))} />
+              <Toggle label="Som de conquista" hint="Ao concluir tarefas e missões e ao comprar acessórios." checked={s.soundWin} onChange={(v) => (setState({ soundWin: v }), v && chime())} />
+              <Toggle label="Vozes do companheiro" hint="Ao tocar no companheiro." checked={s.soundVoice} onChange={(v) => (setState({ soundVoice: v }), v && voice(s.companion!))} />
+              <label class="list-row">
+                <span class="grow">
+                  <strong>Ambiente da natureza</strong>
+                  <span class="muted small block">Toca baixinho durante as atividades.</span>
+                </span>
+                <select class="select" value={s.ambience} onChange={(e) => setState({ ambience: e.currentTarget.value as Ambience })}>
+                  <option value="off">Nenhum</option>
+                  <option value="vento">Vento</option>
+                  <option value="chuva">Chuva</option>
+                  <option value="passaros">Pássaros</option>
+                </select>
+              </label>
+            </>
+          )}
+          <Toggle
+            label="Lembretes"
+            hint="O companheiro sugere uma pausa (água, olhos, respirar, alongar) enquanto o app está aberto. Não aparecem na hora de descanso."
+            checked={s.reminders}
+            onChange={(v) => setState({ reminders: v })}
+          />
+          {s.reminders && (
+            <label class="list-row">
+              <span class="grow">
+                <strong>A cada</strong>
+                <span class="muted small block">Conta só o tempo com o app aberto.</span>
+              </span>
+              <select class="select" value={s.remindEvery} onChange={(e) => setState({ remindEvery: Number(e.currentTarget.value) })}>
+                {[20, 30, 45, 60, 90].map((m) => (
+                  <option key={m} value={m}>
+                    {m} min
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </section>
 

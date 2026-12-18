@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../../components/Icon';
 import { usePageVisible } from '../../hooks/useEnvironment';
+import { bell, useAmbience } from '../../services/sound';
 import './breathing.css';
 
 /**
@@ -24,6 +25,12 @@ export function Breathing({ seconds = 60, onDone, onClose }: { seconds?: number;
   useEffect(() => {
     if (done) onDone();
   }, [done]);
+
+  // sino no início de cada fase (inspirar / expirar)
+  useEffect(() => {
+    if (running && visible && !done && elapsed % PHASE === 0) bell(Math.floor(elapsed / PHASE) % 2 === 0 ? 'in' : 'out');
+  }, [elapsed, running]);
+  useAmbience(!done, visible);
 
   const inhale = Math.floor(elapsed / PHASE) % 2 === 0;
   const count = PHASE - (elapsed % PHASE);

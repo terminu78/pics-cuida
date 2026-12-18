@@ -6,6 +6,8 @@ import { completeMission } from '../../services/progress';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
 import { StepTimer } from './StepTimer';
+import { usePageVisible } from '../../hooks/useEnvironment';
+import { useAmbience } from '../../services/sound';
 import './missions.css';
 
 /**
@@ -16,6 +18,8 @@ export function MissionPlayer({ id, companion, onClose, onDone }: { id: string; 
   const m = getMission(id);
   const [step, setStep] = useState(-1); // -1 = apresentação
   const [xp, setXp] = useState<number | null>(null);
+  const visible = usePageVisible();
+  useAmbience(xp === null, visible);
 
   if (!m)
     return (

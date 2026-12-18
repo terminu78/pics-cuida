@@ -537,3 +537,27 @@ main h1:focus { outline: none; }
 .shop__item.is-on { border-color: var(--primary); }
 .shop__item img { width: 72px; height: 64px; object-fit: contain; }
 .shop__item strong { font-size: 0.85rem; line-height: 1.2; }
+
+/* ---------- lembrete do companheiro ---------- */
+.reminder {
+  position: fixed;
+  z-index: 31;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  animation: fade-in 0.35s var(--ease);
+}
+.reminder img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.reminder p { flex: 1 1 160px; font-size: 0.95rem; }
+.reminder__btns { display: flex; gap: 8px; margin-left: auto; }

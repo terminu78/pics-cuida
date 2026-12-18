@@ -1,6 +1,7 @@
 export type CompanionId = 'tatu' | 'preguica' | 'gato' | 'cachorro' | 'andorinha';
 export type Pose = 'parado' | 'piscar' | 'feliz' | 'dormindo';
 export type PetMode = 'idle' | 'happy' | 'play' | 'sleep' | 'rest';
+export type Ambience = 'off' | 'vento' | 'chuva' | 'passaros';
 export type SceneId = 'montanha' | 'floresta' | 'campo';
 export type ThemePref = 'auto' | 'light' | 'dark';
 export type Period = 'manha' | 'tarde' | 'noite';
@@ -67,4 +68,13 @@ export interface AppState {
   bestLevel: number;
   owned: string[];
   wearing: string[];
+  /** Sons (o interruptor geral é `sound`). */
+  soundBell: boolean;
+  soundWin: boolean;
+  soundVoice: boolean;
+  ambience: Ambience;
+  /** Lembretes gentis com o app aberto. */
+  reminders: boolean;
+  /** Intervalo dos lembretes, em minutos de app aberto. */
+  remindEvery: number;
 }

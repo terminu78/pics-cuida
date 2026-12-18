@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../../components/Icon';
 import { usePageVisible } from '../../hooks/useEnvironment';
+import { useAmbience } from '../../services/sound';
 import './breathing.css';
 
 /** Pausa visual de 20 segundos (regra 20-20-20). */
 export function EyeBreak({ seconds = 20, onDone, onClose }: { seconds?: number; onDone: () => void; onClose: () => void }) {
   const [left, setLeft] = useState(seconds);
   const visible = usePageVisible();
+  useAmbience(true, visible);
 
   useEffect(() => {
     // conta só enquanto o app está visível
