@@ -5,7 +5,8 @@ import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
 import { todayKey } from './storage';
 import { HOUSE, clampPos, hasItem, houseKey, houseOption, type Pos } from '../data/house';
-import { chime } from './sound';
+import { chime, unlockSound } from './sound';
+import { COMPANION_IDS, getCompanion } from '../data/companions';
 
 /** Bônus de moedas ao chegar a um nível novo (só na primeira vez em cada nível). */
 function levelBonus() {
@@ -37,6 +38,9 @@ export function undoTask(id: string) {
   setState({ doneToday: s.doneToday.filter((x) => x !== id), xp: Math.max(0, s.xp - t.xp), coins: Math.max(0, s.coins - COINS.task) });
 }
 
+/** Companheiro que passa a ficar disponível exatamente com este total de missões. */
+export const unlockedBy = (total: number) => COMPANION_IDS.find((c) => getCompanion(c).unlockAt === total);
+
 /** Conclui uma missão. Dá XP na primeira vez do dia; repetir é livre (sem XP extra). */
 export function completeMission(id: string): number {
   rollDay();
@@ -54,6 +58,7 @@ export function completeMission(id: string): number {
   // movimento conta para a tarefa do dia "Caminhar ou alongar"
   if (!['anxiety', 'stress'].includes(m.category)) completeTask('mover', true);
   chime();
+  if (unlockedBy(s.missionsTotal + 1)) unlockSound();
   levelBonus();
   const nb = newBadges(getState());
   if (nb.length) setState((st) => ({ badges: [...st.badges, ...nb] }));

@@ -71,6 +71,15 @@ export function chime() {
   tone(1046.5, 0.27, 1.2, 0.06);
 }
 
+/** Companheira nova desbloqueada: brilhos noturnos que sobem, depois do arpejo de conquista. */
+export function unlockSound() {
+  if (!on('soundWin')) return;
+  const t0 = 1.1;
+  [659.25, 783.99, 987.77, 1174.66, 1318.51].forEach((f, i) => tone(f, t0 + i * 0.11, 0.7, 0.07, 'sine'));
+  tone(329.63, t0, 1.6, 0.05, 'triangle');
+  tone(1975.5, t0 + 0.6, 1.4, 0.035, 'sine', 2093);
+}
+
 /** Lembrete: um sino só, bem baixo. */
 export function softBell() {
   if (on()) bellAt(660, 0.1);

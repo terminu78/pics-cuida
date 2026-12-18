@@ -579,3 +579,7 @@ main h1:focus { outline: none; }
 .house-tile__pet img { width: 44px; height: 44px; object-fit: contain; }
 .house-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; position: relative; }
 .unlock-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: #2E3550; color: #F7F7F3; font-weight: 600; }
+.unlock-note--big { display: flex; align-items: center; gap: 12px; text-align: left; font-weight: 400; animation: unlock-in 0.6s ease-out both; }
+.unlock-note--big p { margin: 0; }
+@keyframes unlock-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .unlock-note--big { animation: none; } }

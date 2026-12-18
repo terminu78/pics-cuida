@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import { getState } from '../../hooks/useStore';
 import type { CompanionId } from '../../types';
 import { getMission, categoryInfo } from '../../data/missions';
-import { completeMission } from '../../services/progress';
+import { completeMission, unlockedBy } from '../../services/progress';
+import { getCompanion } from '../../data/companions';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
 import { StepTimer } from './StepTimer';
@@ -18,6 +19,7 @@ export function MissionPlayer({ id, companion, onClose, onDone }: { id: string; 
   const m = getMission(id);
   const [step, setStep] = useState(-1); // -1 = apresentação
   const [xp, setXp] = useState<number | null>(null);
+  const [fresh, setFresh] = useState<CompanionId | null>(null); // companheira desbloqueada agora
   const visible = usePageVisible();
   useAmbience(xp === null, visible);
 
@@ -33,6 +35,7 @@ export function MissionPlayer({ id, companion, onClose, onDone }: { id: string; 
 
   const finish = () => {
     setXp(completeMission(m.id));
+    setFresh(unlockedBy(getState().missionsTotal) ?? null);
     onDone();
   };
 
@@ -55,6 +58,14 @@ export function MissionPlayer({ id, companion, onClose, onDone }: { id: string; 
           <Companion id={companion} height={130} mode="happy" talk={false} wear={getState().wearing} />
           <h2>Missão concluída!</h2>
           <p class="mission__note">{m.companionNote}</p>
+          {fresh && (
+            <div class="unlock-note unlock-note--big" role="status">
+              <Companion id={fresh} height={96} mode="happy" talk={false} />
+              <p>
+                <strong>🌙 {getCompanion(fresh).name} foi desbloqueada!</strong> Agora ela pode ser sua companheira. Escolha em Companheiro, Trocar.
+              </p>
+            </div>
+          )}
           {xp > 0 ? <p class="chip">+{xp} XP</p> : <p class="small muted">Você já fez esta missão hoje. Repetir também faz bem!</p>}
           <button type="button" class="btn btn--block btn--big" onClick={onClose}>
             Concluir

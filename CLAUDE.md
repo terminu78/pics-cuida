@@ -52,7 +52,7 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
     - "Arrumar móveis": toque no móvel e depois no lugar (ou arraste); as posições ficam em `homePos`, sempre presas à área.
     - Visita diária de um companheiro, num lugar livre do chão (`freeSpot`, longe dos móveis e perto do seu companheiro, na parte que aparece primeiro).
     - Companheiros com `nightOnly` (a vizinha **Noa**) só visitam à noite; os outros, só de dia.
-  - `pethome/`: **Casa de cada companheiro**, fixa e não personalizável.
+  - `pethome/`: **Casa de cada companheiro**, fixa e não personalizável. Tela grande igual à Minha casa (`house__view`), arte inteira 16:9 deslizando com `usePan` (`src/features/house/usePan.ts`); abre no recorte que começa em `ox`.
     - Arte em `public/pethome/{id}-{896,1344}.webp`, original 1344×756, mostrada recortada em 4:3 a partir de `ox`.
     - Coordenadas em pixels da arte.
     - 3 detalhes tocáveis por casa (botões), uma missão do lugar e "Visitar com".
@@ -86,7 +86,7 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 4. Push na `main` e acompanhar o deploy com `gh api repos/terminu78/pics-cuida/actions/runs?per_page=1` até `completed success`.
 
 ## Ideias e pendências
-- **Noa** (vizinha, `public/companions/noa/`: parado, piscar, feliz, dormindo): visita só à noite e vira companheira com `unlockAt: 10` missões (`isUnlocked`; `sanitize` recusa companheiro bloqueado). Não visita enquanto é a companheira. `noWear`: não usa acessórios (sem âncoras; loja escondida). `person`: nome próprio (`callName` → "Noa", não "noa"). Casa: "O apartamento azul" (`public/pethome/noa-*.webp`, `nightArt` sem tinta por cima); é coruja: dorme no sofá de dia e fica acordada à noite.
+- **Noa** (vizinha, `public/companions/noa/`: parado, piscar, feliz, dormindo): visita só à noite e vira companheira com `unlockAt: 10` missões (`isUnlocked`; `sanitize` recusa companheiro bloqueado). Não visita enquanto é a companheira. `noWear`: não usa acessórios (sem âncoras; loja escondida). `person`: nome próprio (`callName` → "Noa", não "noa"). Casa: "O apartamento azul" (`public/pethome/noa-*.webp`, `nightArt` sem tinta por cima); é coruja: dorme no sofá de dia e fica acordada à noite; de dia a porta fica fechada para visitas. Ao completar a 10ª missão toca `unlockSound()` e o fim da missão mostra "Noa foi desbloqueada!" (`unlockedBy`).
 - Outros vizinhos e amigos (personagens fixos) podem seguir o mesmo modelo da Noa.
 - Substituir os móveis vetoriais (cama, tapetes, quadros, luminárias, plantas) por desenhos da autora quando ela enviar.
 - Outras sugestões já oferecidas:

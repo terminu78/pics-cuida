@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { CompanionId } from '../../types';
 import { useStore } from '../../hooks/useStore';
 import { getPeriod, useNow } from '../../hooks/useEnvironment';
@@ -7,17 +7,18 @@ import { getMission } from '../../data/missions';
 import { poke, type Poke } from '../../services/sound';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
+import { usePan } from '../house/usePan';
 import '../house/house.css';
 import './pethome.css';
 
 /**
  * Casa de cada companheiro: um lugar fixo, com arte autoral (não é personalizável).
- * Coordenadas em pixels da arte original (1344×756). A cena aparece recortada em 4:3,
- * a partir de `ox` (onde começa o recorte na horizontal).
+ * Coordenadas em pixels da arte original (1344×756). A cena aparece inteira, grande e deslizando, como a Minha casa;
+ * abre mostrando o recorte 4:3 que começa em `ox`.
  */
 const IMG_W = 1344;
 const IMG_H = 756;
-const VIEW_W = (IMG_H * 4) / 3; // 1008 px da arte ficam visíveis
+const VIEW_W = (IMG_H * 4) / 3; // recorte 4:3 que aparece no meio ao abrir (começa em `ox`)
 
 type Pt = [x: number, y: number];
 interface Detail {
@@ -169,18 +170,11 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
   const visiting = hostId !== mine;
   const me = getCompanion(mine);
 
-  const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(360);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const px = (h: number) => Math.round((h / IMG_H) * w * 0.75);
-  const place = ([x, y]: Pt) => ({ left: `${((x - home.ox) / VIEW_W) * 100}%`, bottom: `${((IMG_H - y) / IMG_H) * 100}%` });
-  const placeC = ([x, y]: Pt) => ({ left: `${((x - home.ox) / VIEW_W) * 100}%`, top: `${(y / IMG_H) * 100}%` });
+  // tela grande como a paisagem do Início: a arte inteira, que desliza; abre no recorte de `ox`
+  const { view, box, w, maxPan, panAt, left, right, handlers } = usePan((home.ox + VIEW_W / 2) / IMG_W, hostId);
+  const px = (h: number) => Math.round((h / IMG_W) * (w || 360));
+  const place = ([x, y]: Pt) => ({ left: `${(x / IMG_W) * 100}%`, bottom: `${((IMG_H - y) / IMG_H) * 100}%` });
+  const placeC = ([x, y]: Pt) => ({ left: `${(x / IMG_W) * 100}%`, top: `${(y / IMG_H) * 100}%` });
 
   // detalhes tocados: o número reinicia a animação a cada toque
   const [fx, setFx] = useState<Record<string, number>>({});
@@ -195,10 +189,11 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
   // a Noa é coruja: dorme de dia e fica acordada à noite
   const owl = !!host.nightOnly;
   const sleeping = owl ? !night : night;
+  // a porta dela fica fechada durante o dia (só quem mora lá entra)
+  const closed = owl && visiting && !night;
   const hostAt = sleeping && home.sleepAt ? home.sleepAt : home.at;
   const hostH = sleeping && home.sleepH ? home.sleepH : home.h;
   const mission = getMission(home.mission);
-  const objPos = `${(home.ox / (IMG_W - VIEW_W)) * 100}% 50%`;
 
   return (
     <div class="checkin house">
@@ -210,22 +205,23 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
         <span />
       </header>
 
-      <div class="house__room pethome" ref={box}>
+      <div class="house__view pethome__view" ref={view}>
+      <div class="house__room pethome" ref={box} {...(handlers as object)}>
         <img
           key={hostId}
           class="pethome__bg"
           src={url(hostId, 896)}
           srcset={`${url(hostId, 896)} 896w, ${url(hostId, 1344)} 1344w`}
-          sizes="(max-width: 520px) 133vw, 694px"
+          sizes="min(925px, 107vh)"
           alt=""
           decoding="async"
-          style={{ objectPosition: objPos }}
+          draggable={false}
         />
         {dusk && !home.nightArt && <div class="pethome__tint pethome__tint--dusk" />}
         {night && !home.nightArt && <div class="pethome__tint pethome__tint--night" />}
         {night && home.lights?.map((l, i) => <span key={i} class="pethome__glow" style={placeC(l)} />)}
 
-        {home.details.map((d) => (
+        {!closed && home.details.map((d) => (
           <button key={d.id} type="button" class="pethome__hot" style={placeC(d.at)} aria-label={d.label} onClick={() => touch(d)}>
             {fx[d.id] ? (
               <span key={fx[d.id]} class="pethome__fx" aria-hidden="true">
@@ -235,19 +231,43 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
           </button>
         ))}
 
+        {!closed && (
         <div class="house__pet pethome__pet" style={place(hostAt)}>
           <Companion id={hostId} height={px(hostH)} mode={sleeping ? 'sleep' : 'idle'} wear={visiting ? undefined : s.wearing} />
         </div>
+        )}
         {visiting && !sleeping && (
           <div class="house__pet pethome__pet" style={place(home.guest)}>
             <Companion id={mine} height={px(home.guestH)} flip={home.guest[0] < home.at[0]} wear={s.wearing} />
           </div>
         )}
       </div>
+        {closed && (
+          <div class="pethome__closed" role="status">
+            <span aria-hidden="true">🚪</span>
+            <strong>Porta fechada</strong>
+            <span>{host.name} dorme durante o dia. Volte à noite!</span>
+          </div>
+        )}
+        {maxPan > 0 && (
+          <>
+            <button type="button" class="house__pan house__pan--l" aria-label="Ver o lado esquerdo" disabled={panAt <= 0} onClick={left}>
+              <Icon name="back" />
+            </button>
+            <button type="button" class="house__pan house__pan--r" aria-label="Ver o lado direito" disabled={panAt >= maxPan} onClick={right}>
+              <span class="rot-180">
+                <Icon name="back" />
+              </span>
+            </button>
+          </>
+        )}
+      </div>
 
       <p class="small muted center" aria-live="polite">
         {said
           ? `${said}…`
+          : closed
+            ? `A porta de ${host.name} fica fechada durante o dia.`
           : sleeping
             ? `${host.name} está dormindo. ${visiting ? `${me.name} voltou para casa; ` : ''}${owl ? 'Ela só acorda à noite. Volte mais tarde!' : 'Volte de dia para brincar!'}`
             : visiting
@@ -274,6 +294,7 @@ export function PetHome({ onClose, onMission }: { onClose: () => void; onMission
           {[...HOME_IDS.filter((c) => c === mine), ...HOME_IDS.filter((c) => c !== mine)].map((c) => (
             <button key={c} type="button" role="radio" aria-checked={hostId === c} class={`filter ${hostId === c ? 'is-on' : ''}`} onClick={() => setHostId(c)}>
               {c === mine ? 'Casa de ' + callName(getCompanion(c)) : HOMES[c]!.title}
+              {c !== mine && getCompanion(c).nightOnly && !night ? ' · fechada' : ''}
             </button>
           ))}
         </div>
