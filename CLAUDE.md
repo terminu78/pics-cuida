@@ -45,7 +45,8 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 - `src/features/`:
   - `house/`: **Minha casa**, a casa do jogador.
     - Decorar com prévia antes de comprar.
-    - "Arrumar móveis" com arraste e setas; as posições ficam em `homePos`, sempre presas à área.
+    - Fundo: `public/house/sala.webp`, arte da autora (1344×756) recortada em 6:5 (x 218–1125), no viewBox 360×300. Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
+    - "Arrumar móveis": toque no móvel e depois no lugar (ou arraste); as posições ficam em `homePos`, sempre presas à área.
     - Visita diária de um companheiro.
     - Visitas de **pessoas** ainda estão como "Em breve".
   - `pethome/`: **Casa de cada companheiro**, fixa e não personalizável.

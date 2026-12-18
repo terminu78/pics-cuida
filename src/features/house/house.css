@@ -5,6 +5,7 @@
   max-width: 520px;
   margin: 0 auto;
   aspect-ratio: 6 / 5;
+  flex: none;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow);

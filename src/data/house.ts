@@ -148,7 +148,7 @@ export const HOME_SPOTS: Record<string, HomeSpot> = {
   planta: { x: 258, y: 240, box: FLOOR },
   mesa: { x: 292, y: 290, box: [40, 320, 222, 298] },
   luz: { x: 36, y: 207, box: FLOOR },
-  quadro: { x: 246, y: 76, box: [40, 320, 36, 160] },
+  quadro: { x: 84, y: 92, box: [40, 320, 36, 160] },
 };
 /** A luminária pendente só anda na horizontal, presa ao teto. */
 export const PENDANT_BOX: HomeSpot['box'] = [24, 336, 0, 0];

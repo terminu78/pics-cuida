@@ -13,6 +13,8 @@ import { Companion } from '../pet/Companion';
 import './house.css';
 
 /* ---------- desenhos dos móveis (sala em viewBox 360×300) ---------- */
+/** Parede da arte (sem a janela com cortinas), em coordenadas da sala 360×300. */
+const WALL_PAINT = 'M0 0 H360 V222 H0 Z M158 52 V199 H345 V52 Z';
 const WALL: Record<string, string> = { creme: '#EFE6D2', salvia: '#CBD8C4', ceu: '#D3E3EC', listras: '#EFE6D2' };
 
 function Bed({ v }: { v: string }) {
@@ -168,7 +170,12 @@ function Piece({ slot, v, night }: { slot: string; v: string; night: boolean }) 
     case 'tapete':
       return <Rug v={v} />;
     case 'quadro':
-      return <Picture v={v} />;
+      // desenhado em (246, 76); o ponto padrão agora fica na parede da esquerda, longe da janela
+      return (
+        <g transform="translate(-162 16)">
+          <Picture v={v} />
+        </g>
+      );
     case 'luz':
       return <Light v={v} night={night} />;
     case 'planta':
@@ -243,22 +250,13 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
           <rect width="10" height="10" fill="#E2D5B8" />
         </pattern>
       </defs>
-      <rect width="360" height="212" fill={WALL[look.parede] ?? WALL.creme} />
-      {look.parede === 'listras' && <rect width="360" height="212" fill="url(#house-stripes)" opacity="0.7" />}
-      {/* janela: o céu acompanha a hora do celular */}
-      <rect x="34" y="44" width="88" height="84" rx="4" fill="#F7F7F3" />
-      <rect x="40" y="50" width="76" height="72" fill="url(#house-sky)" />
-      <path d="M78 50 V122 M40 86 H116" stroke="#F7F7F3" stroke-width="4" />
-      <rect x="30" y="126" width="96" height="6" rx="2" fill="#E8DFC9" />
-      {/* chão de madeira */}
-      <rect y="210" width="360" height="90" fill="#C49668" />
-      {[232, 256, 280].map((y) => (
-        <path key={y} d={`M0 ${y} H360`} stroke="#A97C52" stroke-width="1.2" />
-      ))}
-      {[60, 150, 250, 330, 20, 110, 210, 300].map((x, i) => (
-        <path key={i} d={`M${x} ${i < 4 ? 210 : 232} v22`} stroke="#A97C52" stroke-width="1.2" />
-      ))}
-      <rect y="204" width="360" height="7" fill="#F7F7F3" opacity="0.75" />
+      {/* sala desenhada pela autora (16:9 recortada em 6:5, janela inteira à direita) */}
+      <image href={`${import.meta.env.BASE_URL}house/sala.webp`} width="360" height="300" preserveAspectRatio="xMidYMid slice" />
+      {/* tinta da parede comprada: pinta a parede, mas não a janela nem as cortinas */}
+      {(look.parede === 'salvia' || look.parede === 'ceu') && <path d={WALL_PAINT} fill-rule="evenodd" fill={WALL[look.parede]} style="mix-blend-mode:multiply" />}
+      {look.parede === 'listras' && <path d={WALL_PAINT} fill-rule="evenodd" fill="url(#house-stripes)" opacity="0.5" />}
+      {/* janela: fora do dia, o céu acompanha a hora do celular */}
+      {night && <rect x="194" y="72" width="116" height="104" fill="url(#house-sky)" opacity="0.8" />}
       {item('quadro')}
       {item('tapete')}
       {floorOrder.map(item)}
