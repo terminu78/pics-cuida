@@ -4,7 +4,7 @@ import { getState, rollDay, setState } from '../hooks/useStore';
 import { newBadges } from '../data/badges';
 import { getMission } from '../data/missions';
 import { todayKey } from './storage';
-import { clampPos, hasItem, houseKey, houseOption, type Pos } from '../data/house';
+import { HOUSE, clampPos, hasItem, houseKey, houseOption, type Pos } from '../data/house';
 import { chime } from './sound';
 
 /** Bônus de moedas ao chegar a um nível novo (só na primeira vez em cada nível). */
@@ -115,6 +115,19 @@ export function moveHomeItem(slot: string, d: Pos) {
   const s = getState();
   const pendant = slot === 'luz' && (s.home.luz ?? '') === 'pendente';
   setState({ homePos: { ...s.homePos, [slot]: clampPos(slot, d, pendant) } });
+}
+
+/**
+ * Minha casa: o móvel foi solto na janela e caiu lá fora. Sai da casa (continua comprado:
+ * volta com "Usar" em Decorar). Móvel que não pode ficar vazio (a cama) só volta para o lugar.
+ * Devolve true se saiu da casa.
+ */
+export function dropOutWindow(slot: string): boolean {
+  const s = getState();
+  const { [slot]: _, ...rest } = s.homePos;
+  const canEmpty = !!HOUSE.find((x) => x.id === slot)?.options.some((o) => o.id === 'nenhum');
+  setState(canEmpty ? { home: { ...s.home, [slot]: 'nenhum' }, homePos: rest } : { homePos: rest });
+  return canEmpty;
 }
 
 /** Fim de um minijogo: moedas nas primeiras partidas do dia. Devolve quantas moedas deu. */

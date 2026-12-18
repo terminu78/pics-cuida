@@ -4,17 +4,17 @@ import type { CompanionId } from '../../types';
 import { useStore } from '../../hooks/useStore';
 import { getPeriod, useNow } from '../../hooks/useEnvironment';
 import { hourOf, skyAt } from '../../components/sky';
-import { HOME_SPOTS, HOUSE, clampPos, hasItem, homeLook, type Pos } from '../../data/house';
+import { HOME_SPOTS, HOUSE, ROOM_VIEW, clampPos, hasItem, homeLook, inWindow, onFloor, type Pos } from '../../data/house';
 import { COMPANION_IDS, getCompanion } from '../../data/companions';
 import { dayIndex } from '../../data/curiosities';
-import { buyHomeItem, moveHomeItem, placeHomeItem } from '../../services/progress';
+import { buyHomeItem, dropOutWindow, moveHomeItem, placeHomeItem } from '../../services/progress';
 import { Icon } from '../../components/Icon';
 import { Companion } from '../pet/Companion';
 import './house.css';
 
 /* ---------- desenhos dos móveis (sala em viewBox 360×300) ---------- */
 /** Parede da arte (sem a janela com cortinas), em coordenadas da sala 360×300. */
-const WALL_PAINT = 'M0 0 H360 V222 H0 Z M158 52 V199 H345 V52 Z';
+const WALL_PAINT = 'M-86.5 0 H446.8 V278 L357.9 222 H25.8 L-86.5 278 Z M158 52 V199 H345 V52 Z';
 const WALL: Record<string, string> = { creme: '#EFE6D2', salvia: '#CBD8C4', ceu: '#D3E3EC', listras: '#EFE6D2' };
 
 function Bed({ v }: { v: string }) {
@@ -236,7 +236,7 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
   const sel = selected && !isEmpty(selected, look[selected]) ? spotOf(selected, look, pos) : null;
 
   return (
-    <svg ref={svgRef} class={`house__svg ${arranging ? 'is-arranging' : ''}`} viewBox="0 0 360 300" aria-hidden="true">
+    <svg ref={svgRef} class={`house__svg ${arranging ? 'is-arranging' : ''}`} viewBox={`${ROOM_VIEW.x} 0 ${ROOM_VIEW.w} ${ROOM_VIEW.h}`} aria-hidden="true">
       <defs>
         <linearGradient id="house-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color={sky.top} />
@@ -250,8 +250,8 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
           <rect width="10" height="10" fill="#E2D5B8" />
         </pattern>
       </defs>
-      {/* sala desenhada pela autora (16:9 recortada em 6:5, janela inteira à direita) */}
-      <image href={`${import.meta.env.BASE_URL}house/sala.webp`} width="360" height="300" preserveAspectRatio="xMidYMid slice" />
+      {/* sala desenhada pela autora, inteira (16:9); no celular ela desliza para os lados */}
+      <image href={`${import.meta.env.BASE_URL}house/sala.webp`} x={ROOM_VIEW.x} width={ROOM_VIEW.w} height={ROOM_VIEW.h} />
       {/* tinta da parede comprada: pinta a parede, mas não a janela nem as cortinas */}
       {(look.parede === 'salvia' || look.parede === 'ceu') && <path d={WALL_PAINT} fill-rule="evenodd" fill={WALL[look.parede]} style="mix-blend-mode:multiply" />}
       {look.parede === 'listras' && <path d={WALL_PAINT} fill-rule="evenodd" fill="url(#house-stripes)" opacity="0.5" />}
@@ -260,7 +260,7 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
       {item('quadro')}
       {item('tapete')}
       {floorOrder.map(item)}
-      {night && <rect width="360" height="300" fill="#14202c" opacity="0.32" pointer-events="none" />}
+      {night && <rect x={ROOM_VIEW.x} width={ROOM_VIEW.w} height="300" fill="#14202c" opacity="0.32" pointer-events="none" />}
       {/* a luz vem depois da sombra da noite, para o brilho aparecer */}
       {night && look.luz === 'abajur' && <circle cx={lamp[0]} cy={lamp[1] - 47} r="60" fill="url(#house-glow)" pointer-events="none" />}
       {look.luz === 'pendente' && (
@@ -277,7 +277,11 @@ function Room({ look, pos, night, sky, arranging, selected, onGrab, svgRef }: Ro
 }
 
 /* ---------- tela de Minha casa ---------- */
-const pct = (x: number, y: number) => ({ left: `${(Math.min(332, Math.max(28, x)) / 360) * 100}%`, bottom: `${((300 - y) / 300) * 100}%` });
+/** Posição de um companheiro na sala: sempre no chão, nunca na parede. */
+const pct = (x: number, y: number) => {
+  const [fx, fy] = onFloor(x, y, 30);
+  return { left: `${((fx - ROOM_VIEW.x) / ROOM_VIEW.w) * 100}%`, bottom: `${((300 - fy) / 300) * 100}%` };
+};
 
 export function House({ onClose }: { onClose: () => void }) {
   const s = useStore();
@@ -294,7 +298,8 @@ export function House({ onClose }: { onClose: () => void }) {
   const [drag, setDrag] = useState<{ slot: string; d: Pos } | null>(null);
   const pos = drag ? { ...s.homePos, [drag.slot]: drag.d } : s.homePos;
   const svg = useRef<SVGSVGElement>(null);
-  const grab = useRef<{ slot: string; x: number; y: number; d: Pos } | null>(null);
+  const grab = useRef<{ slot: string; x: number; y: number; d: Pos; last?: Pos } | null>(null);
+  const [note, setNote] = useState('');
   const placed = Object.keys(HOME_SPOTS).filter((k) => !isEmpty(k, look[k]));
 
   const toSvg = (e: PointerEvent): Pos | null => {
@@ -314,41 +319,102 @@ export function House({ onClose }: { onClose: () => void }) {
     svg.current?.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
+    const pn = pan.current;
+    if (pn && !grab.current) {
+      const dx = e.clientX - pn.x;
+      if (!pn.moved && Math.abs(dx) < 8) return;
+      if (!pn.moved) box.current?.setPointerCapture?.(e.pointerId);
+      pn.moved = true;
+      setPan(pn.start - dx);
+      return;
+    }
     const g = grab.current;
     if (!g) return;
     const at = toSvg(e);
     if (!at) return;
+    g.last = [HOME_SPOTS[g.slot].x + g.d[0] + at[0] - g.x, HOME_SPOTS[g.slot].y + g.d[1] + at[1] - g.y];
     setDrag({ slot: g.slot, d: clampPos(g.slot, [g.d[0] + at[0] - g.x, g.d[1] + at[1] - g.y], pendant(g.slot)) });
   };
-  // toque no chão/parede (fora de um móvel): leva o móvel escolhido até ali
+  /** Solto na janela: cai lá fora e sai da casa (volta com "Usar" em Decorar). */
+  const fall = (slot: string) => {
+    const name = HOUSE.find((x) => x.id === slot)?.name ?? 'O móvel';
+    const out = dropOutWindow(slot);
+    setNote(out ? `Ops! ${name} caiu pela janela. Para trazer de volta, vá em Decorar e toque em Usar.` : `${name} não passa pela janela e voltou para o lugar.`);
+    if (out) setSelected(placed.find((k) => k !== slot) ?? null);
+  };
+  const dropAt = (slot: string, x: number, y: number) => {
+    if (!pendant(slot) && inWindow(x, y)) return fall(slot);
+    setNote('');
+    const spot = HOME_SPOTS[slot];
+    moveHomeItem(slot, pendant(slot) ? [x - 180, 0] : [x - spot.x, y - spot.y]);
+  };
+
+  // toque fora de um móvel: arrastar para o lado desliza a sala; um toque leva o móvel escolhido até ali
   const tap = useRef<{ x: number; y: number } | null>(null);
+  const pan = useRef<{ x: number; start: number; moved: boolean } | null>(null);
   const onDown = (e: PointerEvent) => {
-    tap.current = panel === 'arrumar' && !grab.current ? { x: e.clientX, y: e.clientY } : null;
+    if (grab.current) return;
+    tap.current = panel === 'arrumar' ? { x: e.clientX, y: e.clientY } : null;
+    pan.current = { x: e.clientX, start: panX.current, moved: false };
   };
   const onUp = (e: PointerEvent) => {
-    if (drag) moveHomeItem(drag.slot, drag.d);
+    const g = grab.current;
+    if (g && drag) {
+      if (g.last && !pendant(g.slot) && inWindow(g.last[0], g.last[1])) fall(g.slot);
+      else (moveHomeItem(drag.slot, drag.d), setNote(''));
+    }
     const t = tap.current;
+    const moved = pan.current?.moved;
     tap.current = null;
-    if (t && selected && !grab.current && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) {
+    pan.current = null;
+    if (t && selected && !g && !moved && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) {
       const at = toSvg(e);
-      const spot = HOME_SPOTS[selected];
-      if (at && spot) moveHomeItem(selected, pendant(selected) ? [at[0] - 180, 0] : [at[0] - spot.x, at[1] - spot.y]);
+      if (at) dropAt(selected, at[0], at[1]);
     }
     grab.current = null;
     setDrag(null);
   };
+  const onCancel = () => {
+    tap.current = null;
+    pan.current = null;
+    grab.current = null;
+    setDrag(null);
+  };
 
-  // largura da sala para escalar os companheiros junto com o desenho
+  // a sala tem a altura da paisagem do Início e a largura da arte; no celular ela desliza
+  const view = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(360);
+  const panX = useRef(0);
+  const [w, setW] = useState<number>(ROOM_VIEW.w);
+  const [maxPan, setMaxPan] = useState(0);
+  const [panAt, setPanAt] = useState(0); // só para ligar e desligar as setas
+  const setPan = (x: number) => {
+    const max = Math.max(0, (box.current?.offsetWidth ?? 0) - (view.current?.clientWidth ?? 0));
+    panX.current = Math.round(Math.min(max, Math.max(0, x)));
+    if (box.current) box.current.style.transform = `translateX(${-panX.current}px)`;
+    setPanAt(panX.current);
+  };
   useEffect(() => {
+    const v = view.current;
     const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    if (!v || !el) return;
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      const rw = el.offsetWidth;
+      setW(rw);
+      setMaxPan(Math.max(0, rw - v.clientWidth));
+      // começa olhando para o meio da parede do fundo (sofá e janela)
+      if (first && rw) {
+        first = false;
+        setPan(((200 - ROOM_VIEW.x) / ROOM_VIEW.w) * rw - v.clientWidth / 2);
+      } else setPan(panX.current);
+    });
+    ro.observe(v);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const u = w / 360;
+  const u = w / ROOM_VIEW.w;
+  const step = () => (view.current?.clientWidth ?? 300) * 0.6;
 
   // visitas: um amigo diferente por dia (dá para chamar outro); à noite cada um volta para casa
   const friends = COMPANION_IDS.filter((c) => c !== s.companion);
@@ -378,15 +444,36 @@ export function House({ onClose }: { onClose: () => void }) {
         </span>
       </header>
 
-      <div class={`house__room ${panel === 'arrumar' ? 'is-big' : ''}`} ref={box} onPointerDown={onDown as never} onPointerMove={onMove as never} onPointerUp={onUp as never} onPointerCancel={() => ((tap.current = null), (grab.current = null), setDrag(null))}>
-        <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} />
-        <div class={`house__pet ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={petAt}>
-          <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} />
-        </div>
-        {!night && (
-          <div key={guest} class={`house__pet house__guest ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={guestAt}>
-            <Companion id={guest} height={Math.round(74 * u)} talk={false} onTap={() => setHello((n) => n + 1)} />
+      <div class="house__view" ref={view}>
+        <div
+          class={`house__room ${panel === 'arrumar' ? 'is-arranging' : ''}`}
+          ref={box}
+          onPointerDown={onDown as never}
+          onPointerMove={onMove as never}
+          onPointerUp={onUp as never}
+          onPointerCancel={onCancel}
+        >
+          <Room svgRef={svg} look={look} pos={pos} night={night} sky={{ top: p.skyTop, bottom: p.skyBottom }} arranging={panel === 'arrumar'} selected={selected} onGrab={onGrab} />
+          <div class={`house__pet ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={petAt}>
+            <Companion id={s.companion as CompanionId} height={Math.round(84 * u)} flip={!night} mode={night ? 'sleep' : 'idle'} wear={s.wearing} />
           </div>
+          {!night && (
+            <div key={guest} class={`house__pet house__guest ${panel === 'arrumar' ? 'is-ghost' : ''}`} style={guestAt}>
+              <Companion id={guest} height={Math.round(74 * u)} talk={false} onTap={() => setHello((n) => n + 1)} />
+            </div>
+          )}
+        </div>
+        {maxPan > 0 && (
+          <>
+            <button type="button" class="house__pan house__pan--l" aria-label="Ver o lado esquerdo da sala" disabled={panAt <= 0} onClick={() => setPan(panX.current - step())}>
+              <Icon name="back" />
+            </button>
+            <button type="button" class="house__pan house__pan--r" aria-label="Ver o lado direito da sala" disabled={panAt >= maxPan} onClick={() => setPan(panX.current + step())}>
+              <span class="rot-180">
+                <Icon name="back" />
+              </span>
+            </button>
+          </>
         )}
       </div>
 
@@ -420,6 +507,11 @@ export function House({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
+        {panel === 'arrumar' && note && (
+          <p class="house__note" role="status">
+            {note}
+          </p>
+        )}
         {panel === 'arrumar' ? (
           placed.length === 0 ? (
             <p class="small muted">Ainda não há móveis para mudar de lugar. Compre algum em "Decorar".</p>

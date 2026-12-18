@@ -1,15 +1,32 @@
 .house { gap: 14px; }
+.house__view {
+  position: relative;
+  flex: none;
+  margin-inline: -20px; /* de ponta a ponta, como a paisagem do Início */
+  height: max(340px, min(60vh, 520px));
+  overflow: hidden;
+  background: #EDE3CF;
+}
 .house__room {
   position: relative;
-  width: 100%;
-  max-width: 520px;
+  height: 100%;
+  aspect-ratio: 533.3 / 300;
   margin: 0 auto;
-  aspect-ratio: 6 / 5;
-  flex: none;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
+  touch-action: pan-y;
+  will-change: transform;
 }
+.house__room.is-arranging { touch-action: none; }
+.house__pan {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 3;
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  display: grid; place-items: center;
+  background: rgba(247, 247, 243, 0.85); color: #405E50; box-shadow: var(--shadow); cursor: pointer;
+}
+.house__pan:disabled { opacity: 0; pointer-events: none; }
+.house__pan--l { left: 10px; }
+.house__pan--r { right: 10px; }
+.rot-180 { display: inline-flex; rotate: 180deg; }
+.house__note { margin: 0; padding: 10px 12px; border-radius: 12px; background: #F3E7C9; color: #405E50; font-weight: 600; }
 .house__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .house__pet { position: absolute; translate: -50% 0; z-index: 1; }
 .house__panel { display: grid; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; }
@@ -27,9 +44,6 @@
 @media (prefers-reduced-motion: reduce) { .house__sel { animation: none; } }
 .house__pet.is-ghost { opacity: 0.35; pointer-events: none; transition: opacity 0.2s; }
 .house__guest { z-index: 2; }
-/* arrumar: sala ocupa a tela toda (até o limite da altura) para tocar com folga */
-.house__room.is-big { max-width: min(100%, 900px, calc((100dvh - 230px) * 6 / 5)); min-width: min(100%, 320px); }
-@media (max-width: 600px) { .house__room.is-big { width: calc(100% + 24px); max-width: none; margin-inline: -12px; border-radius: 12px; } }
 .house__how { margin: 0; font-size: 1.02rem; line-height: 1.45; }
 .house__picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .house__picks .filter { min-height: 48px; padding-inline: 16px; font-size: 1rem; }

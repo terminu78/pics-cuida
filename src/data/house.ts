@@ -129,41 +129,80 @@ export const homeLook = (home: Record<string, string>) => Object.fromEntries(HOU
 
 /**
  * Minha casa: onde cada móvel fica. `x, y` = ponto de apoio padrão (base no chão ou centro na parede);
- * a pessoa arrasta o móvel e guardamos só o deslocamento, sempre dentro da área permitida.
+ * a pessoa move o móvel e guardamos só o deslocamento, sempre num lugar que faz sentido:
+ * móveis de chão só no chão, quadro só na parede (fora da janela) e luminária pendente só no teto.
+ *
+ * Coordenadas: a arte da sala (1344×756) na escala 300/756. O trecho 0–360 é o mesmo de antes,
+ * então posições antigas continuam valendo; a sala inteira vai de -86.5 a 446.8 (desliza no celular).
  */
 export interface HomeSpot {
   x: number;
   y: number;
-  /** Área permitida para o ponto de apoio. */
-  box: [minX: number, maxX: number, minY: number, maxY: number];
   /** Fica rente ao chão (desenhado antes de tudo, como o tapete). */
   flat?: boolean;
+  /** Vai na parede (quadro). */
+  wall?: boolean;
 }
-const FLOOR: HomeSpot['box'] = [24, 336, 214, 298];
 export const HOME_SPOTS: Record<string, HomeSpot> = {
-  tapete: { x: 214, y: 262, box: [70, 290, 228, 286], flat: true },
-  cama: { x: 110, y: 266, box: [56, 304, 228, 298] },
-  sofa: { x: 178, y: 226, box: [66, 294, 214, 298] },
-  estante: { x: 316, y: 226, box: [44, 320, 214, 298] },
-  planta: { x: 258, y: 240, box: FLOOR },
-  mesa: { x: 292, y: 290, box: [40, 320, 222, 298] },
-  luz: { x: 36, y: 207, box: FLOOR },
-  quadro: { x: 84, y: 92, box: [40, 320, 36, 160] },
+  tapete: { x: 214, y: 262, flat: true },
+  cama: { x: 110, y: 266 },
+  sofa: { x: 178, y: 234 },
+  estante: { x: 316, y: 234 },
+  planta: { x: 258, y: 242 },
+  mesa: { x: 292, y: 290 },
+  luz: { x: 36, y: 238 },
+  quadro: { x: 84, y: 92, wall: true },
 };
-/** A luminária pendente só anda na horizontal, presa ao teto. */
-export const PENDANT_BOX: HomeSpot['box'] = [24, 336, 0, 0];
+
+/** Sala inteira (viewBox) e partes da arte, nas coordenadas acima. */
+export const ROOM_VIEW = { x: -86.5, w: 533.3, h: 300 } as const;
+/** Janela com cortinas: nada fica ali (o que for solto nela cai para fora). */
+export const WINDOW: [x0: number, x1: number, y0: number, y1: number] = [158, 345, 52, 199];
+const FLOOR_TOP = 232;
+const FLOOR_BOTTOM = 298;
+const PIC = { w: 34, h: 26 }; // metade do quadro
+
+/** Limites do chão numa altura `y` (as paredes laterais entram em diagonal até y 278). */
+export function floorX(y: number): [number, number] {
+  const t = Math.min(1, Math.max(0, (y - 222) / 56));
+  return [25.8 - t * 112.3, 357.9 + t * 88.9];
+}
+/** Ponto dentro do chão, com uma margem para não encostar nas paredes. */
+export function onFloor(x: number, y: number, margin = 14): Pos {
+  const yy = clamp(y, FLOOR_TOP, FLOOR_BOTTOM);
+  const [l, r] = floorX(yy);
+  return [clamp(x, l + margin, r - margin), yy];
+}
+/** O ponto caiu na janela? */
+export const inWindow = (x: number, y: number) => x > WINDOW[0] + 6 && x < WINDOW[1] - 6 && y > WINDOW[2] + 4 && y < WINDOW[3] - 3;
 
 export type Pos = [number, number];
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/** Prende um deslocamento à área do móvel. */
+/** Ponto absoluto permitido para um móvel. */
+export function placeAt(slot: string, x: number, y: number, pendant = false): Pos {
+  const s = HOME_SPOTS[slot];
+  if (pendant) return [clamp(x, -60, 420), 0];
+  if (s?.wall) {
+    let px = clamp(x, -64, 404);
+    const py = clamp(y, 44, 190);
+    // o quadro não cobre a janela: vai para o lado livre mais perto
+    if (px + PIC.w > WINDOW[0] && px - PIC.w < WINDOW[1] && py + PIC.h > WINDOW[2] && py - PIC.h < WINDOW[3]) {
+      px = px < (WINDOW[0] + WINDOW[1]) / 2 ? WINDOW[0] - PIC.w : WINDOW[1] + PIC.w;
+    }
+    return [Math.round(px), Math.round(py)];
+  }
+  const [fx, fy] = onFloor(x, y);
+  return [Math.round(fx), Math.round(fy)];
+}
+
 export function clampPos(slot: string, d: Pos, pendant = false): Pos {
   const s = HOME_SPOTS[slot];
   if (!s) return [0, 0];
-  const [x0, x1, y0, y1] = pendant ? PENDANT_BOX : s.box;
   const bx = pendant ? 180 : s.x;
   const by = pendant ? 0 : s.y;
-  return [Math.round(clamp(bx + d[0], x0, x1) - bx), pendant ? 0 : Math.round(clamp(by + d[1], y0, y1) - by)];
+  const [x, y] = placeAt(slot, bx + d[0], by + d[1], pendant);
+  return [x - bx, pendant ? 0 : y - by];
 }
 
 /** Valida posições salvas: só móveis conhecidos, números finitos e dentro da área. */

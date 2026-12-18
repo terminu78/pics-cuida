@@ -45,7 +45,7 @@ Publicado em https://terminu78.github.io/pics-cuida/ (GitHub Pages, deploy autom
 - `src/features/`:
   - `house/`: **Minha casa**, a casa do jogador.
     - Decorar com prévia antes de comprar.
-    - Fundo: `public/house/sala.webp`, arte da autora (1344×756) recortada em 6:5 (x 218–1125), no viewBox 360×300. Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
+    - Fundo: `public/house/sala.webp`, arte da autora (1344×756) inteira, no viewBox "-86.5 0 533.3 300" (o trecho 0–360 é o recorte antigo, então posições salvas continuam valendo); no celular a sala desliza para os lados. Regras de lugar em `placeAt` (chão, parede, teto) e `inWindow` (cai pela janela e sai da casa). Tinta da parede com `mix-blend-mode: multiply`, sem pintar janela e cortinas (`WALL_PAINT`).
     - "Arrumar móveis": toque no móvel e depois no lugar (ou arraste); as posições ficam em `homePos`, sempre presas à área.
     - Visita diária de um companheiro.
     - Visitas de **pessoas** ainda estão como "Em breve".
